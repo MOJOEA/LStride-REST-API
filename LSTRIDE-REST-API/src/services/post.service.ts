@@ -19,64 +19,43 @@ interface UpdatePostData {
   activityHistoryId?: string;
 }
 
+// ฟังก์ชัน: ดึงรายการโพสต์
 export const getPosts = async (limit: number, start: number) => {
   return prisma.post.findMany({
     skip: start,
     take: limit,
-
-    orderBy: {
-      createdAt: "desc",
-    },
-
+    orderBy: { createdAt: "desc" },
     include: {
-      creator: {
-        select: { id: true, name: true, email: true, profileImage: true,},
-      },
-
-      _count: {
-        select: { likes: true, },
-      },
+      creator: { select: { id: true, name: true, email: true, profileImage: true } },
+      _count: { select: { likes: true } },
     },
   });
 };
 
+// ฟังก์ชัน: ดึงรายละเอียดโพสต์
 export const getPostById = async (postId: string) => {
   return prisma.post.findUnique({
-    where: {
-      id: postId,
-    },
+    where: { id: postId },
     include: {
-      creator: {
-        select: { id: true, name: true, email: true, profileImage: true,},
-      },
-
-      _count: {
-        select: { likes: true, },
-      },
+      creator: { select: { id: true, name: true, email: true, profileImage: true } },
+      _count: { select: { likes: true } },
     },
   });
 };
 
+// ฟังก์ชัน: ดึงโพสต์ของคลับ
 export const getPostClubById = async (clubId: string) => {
   return prisma.post.findMany({
-    where: {
-      clubId,
-    },
+    where: { clubId },
     include: {
-      creator: {
-        select: { id: true, name: true, email: true, profileImage: true,},
-      },
-
-      _count: {
-        select: { likes: true, },
-      },
+      creator: { select: { id: true, name: true, email: true, profileImage: true } },
+      _count: { select: { likes: true } },
     },
   });
 };
 
-export const createPost = async (
-  data: CreatePostData
-) => {
+// ฟังก์ชัน: สร้างโพสต์
+export const createPost = async (data: CreatePostData) => {
   return prisma.post.create({
     // @ts-ignore
     data: {
@@ -91,29 +70,14 @@ export const createPost = async (
   });
 };
 
-export const updatePost = async (
-  postId: string,
-  userId: string,
-  data: UpdatePostData
-) => {
-  const post = await prisma.post.findUnique({
-    where: {
-      id: postId,
-    },
-  });
-
-  if (!post) {
-    throw new Error("POST_NOT_FOUND");
-  }
-
-  if (post.creatorId !== userId) {
-    throw new Error("FORBIDDEN");
-  }
+// ฟังก์ชัน: แก้ไขโพสต์
+export const updatePost = async (postId: string, userId: string, data: UpdatePostData) => {
+  const post = await prisma.post.findUnique({ where: { id: postId } });
+  if (!post) throw new Error("POST_NOT_FOUND");
+  if (post.creatorId !== userId) throw new Error("FORBIDDEN");
 
   return prisma.post.update({
-    where: {
-      id: postId,
-    },
+    where: { id: postId },
     // @ts-ignore
     data: {
       title: data.title,
