@@ -38,7 +38,7 @@ export const followUser = async (
       data: {
         followerId,
         followingId,
-        chatId: sharedChatId, // 🛠️ เปลี่ยนมาใช้ไอดีที่สร้างร่วมกันตรงนี้ครับ
+        chatId: sharedChatId,
       },
     });
 
