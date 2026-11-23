@@ -1,20 +1,10 @@
 import { Router } from "express";
 
-import {
-  createClubController,
-  updateClubController,
-  deleteClubController,
-  getClubsController,
-  getClubByIdController,
-} from "../controllers/club.controller";
+import { getClubsController, getClubByIdController, } from "../controllers/club.controller";
+import { createClubController, updateClubController, deleteClubController, } from "../controllers/club.controller";
+import { uploadClubImages } from "../middleware/upload_club.middleware";
 
 const router = Router();
-
-// 1. สร้าง Club
-router.post(
-  "/",
-  createClubController
-);
 
 // 4. ดึงรายการ Club
 router.get(
@@ -28,9 +18,17 @@ router.get(
   getClubByIdController
 );
 
+// 1. สร้าง Club
+router.post(
+  "/",
+  uploadClubImages,
+  createClubController
+);
+
 // 2. แก้ไข Club
-router.patch(
+router.put(
   "/:clubId",
+  uploadClubImages,
   updateClubController
 );
 

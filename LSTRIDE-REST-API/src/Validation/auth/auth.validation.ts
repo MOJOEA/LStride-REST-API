@@ -28,10 +28,18 @@ export const loginSchema = z.object({
   password: z
     .string()
     .min(1, "Password is required"),
+
+  fcmtoken: z
+    .string()
+    .min(1, "fcmtoken is required"),
 });
 
 export const googleLoginSchema = z.object({
   idToken: z
     .string()
     .min(1, "Google ID token is required"),
+
+  fcmtoken: z
+    .string()
+    .min(1, "fcmtoken is required"),
 });

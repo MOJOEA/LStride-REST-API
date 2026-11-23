@@ -1,21 +1,12 @@
+
 import jwt from "jsonwebtoken";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
-if (!JWT_SECRET) {
-  throw new Error("JWT_SECRET is not defined");
-}
+if (!JWT_SECRET) throw new Error("JWT_SECRET is not defined");
 
-export const generateAccessToken = (userId: string) => {
-  return jwt.sign(
-    {
-      userId,
-    },
-    JWT_SECRET,
-    {
-      expiresIn: "7d",
-    },
-  );
+export const generateAccessToken = (userId: string, role: string) => {
+  return jwt.sign({ userId, role }, JWT_SECRET, { expiresIn: "7d" });
 };
 
 export const verifyAccessToken = (token: string) => {

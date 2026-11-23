@@ -7,6 +7,7 @@ const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 // ฟังก์ชัน: สร้างข้อมูล Response สำหรับเข้าสู่ระบบ
 const createAuthResponse = (user: any, includeGender = false) => ({
+  id: user.id,
   user: {
     id: user.id,
     name: user.name,
@@ -15,7 +16,7 @@ const createAuthResponse = (user: any, includeGender = false) => ({
     profileImage: user.profileImage,
     role: user.role,
   },
-  accessToken: generateAccessToken(user.id),
+  accessToken: generateAccessToken(user.id, user.role),
 });
 
 // ฟังก์ชัน: สมัครสมาชิกด้วยอีเมลและรหัสผ่าน
@@ -54,15 +55,11 @@ export const loginWithGoogle = async (idToken: string) => {
   if (!googleId || !email) throw new Error("GOOGLE_ACCOUNT_DATA_MISSING");
   if (!payload.email_verified) throw new Error("GOOGLE_EMAIL_NOT_VERIFIED");
 
-  const existingAccount = await prisma.account.findUnique({
-    where: { provider_providerAccountId: { provider: "GOOGLE", providerAccountId: googleId } },
-    include: { user: true },
-  });
+  const existingUser = await prisma.user.findUnique({ where: { googleId } });
 
-  if (existingAccount) {
-    const user = existingAccount.user;
-    if (user.status !== "ACTIVE") throw new Error("ACCOUNT_NOT_ACTIVE");
-    return createAuthResponse(user);
+  if (existingUser) {
+    if (existingUser.status !== "ACTIVE") throw new Error("ACCOUNT_NOT_ACTIVE");
+    return createAuthResponse(existingUser);
   }
 
   if (await prisma.user.findUnique({ where: { email } })) throw new Error("EMAIL_ALREADY_REGISTERED");
@@ -71,10 +68,8 @@ export const loginWithGoogle = async (idToken: string) => {
     data: {
       name: payload.name ?? "Google User",
       email,
+      googleId,
       profileImage: payload.picture ?? null,
-      accounts: {
-        create: { type: "oauth", provider: "GOOGLE", providerAccountId: googleId },
-      },
     },
   });
 

@@ -3,6 +3,9 @@ import { Request, Response } from "express";
 import { register, login, loginWithGoogle } from "../../services/auth/auth.service";
 import { registerSchema, loginSchema, googleLoginSchema } from "../../Validation/auth/auth.validation";
 
+import { createFirebaseCustomToken } from "../../utils/firebase/customToken";
+import { handleUserLogin, handleUserLogout } from "../../utils/firebase/subscribeFromTopic";
+
 // สมัครสมาชิก
 export const registerController = async (req: Request, res: Response) => {
   try {
@@ -18,13 +21,17 @@ export const registerController = async (req: Request, res: Response) => {
   }
 };
 
-// เข้าสู่ระบบด้วยอีเมล
+// ฟังก์ชัน: เข้าสู่ระบบด้วยอีเมล (ปรับความเร็วสูงสุด)
 export const loginController = async (req: Request, res: Response) => {
   try {
     const data = loginSchema.parse(req.body);
     const result = await login(data.email, data.password);
 
-    return res.status(200).json({ success: true, data: result });
+    const [customToken] = await Promise.all([
+      createFirebaseCustomToken(result),
+      data.fcmtoken ? handleUserLogin(data.fcmtoken, result.id).catch((err) => console.error("[FCM Login Error]:", err)) : Promise.resolve()
+    ]);
+    return res.status(200).json({ success: true, data: { ...result, customtoken: customToken }});
   } catch (error: any) {
     const errors: Record<string, { status: number; message: string }> = {
       INVALID_CREDENTIALS: { status: 401, message: "Invalid email or password" },
@@ -37,12 +44,16 @@ export const loginController = async (req: Request, res: Response) => {
   }
 };
 
-// เข้าสู่ระบบด้วย Google
+
+// ฟังก์ชัน: ควบคุมการเข้าสู่ระบบด้วย Google
 export const googleLoginController = async (req: Request, res: Response) => {
   try {
     const data = googleLoginSchema.parse(req.body);
     const result = await loginWithGoogle(data.idToken);
-
+    const [customToken] = await Promise.all([
+      createFirebaseCustomToken(result),
+      data.fcmtoken ? handleUserLogin(data.fcmtoken, result.id).catch((err) => console.error("[FCM Login Error]:", err)) : Promise.resolve()
+    ]);
     return res.status(200).json({ success: true, data: result });
   } catch (error: any) {
     const errors: Record<string, { status: number; message: string }> = {
@@ -58,5 +69,24 @@ export const googleLoginController = async (req: Request, res: Response) => {
 
     const response = errors[error.message] ?? { status: 400, message: error.message };
     return res.status(response.status).json({ success: false, message: response.message });
+  }
+};
+
+// ฟังก์ชัน: ออกจากระบบ (ปรับความเร็วสูงสุด)
+export const logoutController = async (req: Request, res: Response) => {
+  try {
+    const uid = req.user!.id;
+    const { fcmtoken } = req.body;
+
+    if (fcmtoken) {
+        handleUserLogout(fcmtoken, uid).catch((err) => {
+        console.error("[FCM Logout Error]:", err);
+      });
+    }
+
+    return res.status(200).json({ success: true, message: "Logged out successfully" });
+  } catch (error: any) {
+    console.error("[Logout Controller Error]:", error);
+    return res.status(500).json({ success: false, message: "Failed to logout" });
   }
 };

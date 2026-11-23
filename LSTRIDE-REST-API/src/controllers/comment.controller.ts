@@ -1,134 +1,74 @@
-import { Request, Response } from "express";
-import {
-  createComment,
-  getCommentsByPost,
-  updateComment,
-  deleteComment,
-} from "../services/comment.service";
 
-export const createCommentController = async (
-  req: Request,
-  res: Response
-) => {
+import { Request, Response } from "express";
+import { createComment, getCommentsByPost, updateComment, deleteComment } from "../services/comment.service";
+
+// ฟังก์ชัน: ตรวจสอบ Content
+const validateContent = (content: unknown) => typeof content === "string" && content.length > 0;
+
+// ฟังก์ชัน: จัดการ Error ของ Comment
+const handleCommentError = (res: Response, error: unknown, action?: string) => {
+  if (error instanceof Error) {
+    if (error.message === "POST_NOT_FOUND") return res.status(404).json({ message: "Post not found" });
+    if (error.message === "COMMENT_NOT_FOUND") return res.status(404).json({ message: "Comment not found" });
+    if (error.message === "FORBIDDEN" && action) return res.status(403).json({ message: `You can only ${action} your own comment` });
+  }
+
+  return res.status(500).json({ message: "Internal server error" });
+};
+
+// ฟังก์ชัน: สร้าง Comment
+export const createCommentController = async (req: Request, res: Response) => {
   try {
     const userId = req.user!.id;
     const { postId } = req.params;
     const { content } = req.body;
 
-    if (!content || typeof content !== "string") {
-      return res.status(400).json({
-        message: "Content is required",
-      });
-    }
+    if (!validateContent(content)) return res.status(400).json({ message: "Content is required" });
 
-    const comment = await createComment(
-      userId,
-      // @ts-ignore
-      postId,
-      content
-    );
-
+    const comment = await createComment(userId, postId as string, content);
     return res.status(201).json(comment);
-  } catch (error: any) {
-    if (error.message === "POST_NOT_FOUND") {
-      return res.status(404).json({
-        message: "Post not found",
-      });
-    }
-
-    return res.status(500).json({
-      message: "Internal server error",
-    });
+  } catch (error) {
+    return handleCommentError(res, error);
   }
 };
 
-export const getCommentsController = async (
-  req: Request,
-  res: Response
-) => {
+// ฟังก์ชัน: ดึง Comments ของ Post
+export const getCommentsController = async (req: Request, res: Response) => {
   try {
     const { postId } = req.params;
-    // @ts-ignore
-    const comments = await getCommentsByPost(postId);
+    const comments = await getCommentsByPost(postId as string);
 
     return res.status(200).json(comments);
   } catch (error) {
-    return res.status(500).json({
-      message: "Internal server error",
-    });
+    return res.status(500).json({ message: "Internal server error" });
   }
 };
 
-export const updateCommentController = async (
-  req: Request,
-  res: Response
-) => {
+// ฟังก์ชัน: แก้ไข Comment
+export const updateCommentController = async (req: Request, res: Response) => {
   try {
     const userId = req.user!.id;
     const { commentId } = req.params;
     const { content } = req.body;
 
-    if (!content || typeof content !== "string") {
-      return res.status(400).json({
-        message: "Content is required",
-      });
-    }
+    if (!validateContent(content)) return res.status(400).json({ message: "Content is required" });
 
-    const comment = await updateComment(
-      userId,
-      // @ts-ignore
-      commentId,
-      content
-    );
-
+    const comment = await updateComment(userId, commentId as string, content);
     return res.status(200).json(comment);
-  } catch (error: any) {
-    if (error.message === "COMMENT_NOT_FOUND") {
-      return res.status(404).json({
-        message: "Comment not found",
-      });
-    }
-
-    if (error.message === "FORBIDDEN") {
-      return res.status(403).json({
-        message: "You can only edit your own comment",
-      });
-    }
-
-    return res.status(500).json({
-      message: "Internal server error",
-    });
+  } catch (error) {
+    return handleCommentError(res, error, "edit");
   }
 };
 
-export const deleteCommentController = async (
-  req: Request,
-  res: Response
-) => {
+// ฟังก์ชัน: ลบ Comment
+export const deleteCommentController = async (req: Request, res: Response) => {
   try {
     const userId = req.user!.id;
     const { commentId } = req.params;
-    // @ts-ignore
-    await deleteComment(userId, commentId);
+    await deleteComment(userId, commentId as string);
 
-    return res.status(200).json({
-      message: "Comment deleted successfully",
-    });
-  } catch (error: any) {
-    if (error.message === "COMMENT_NOT_FOUND") {
-      return res.status(404).json({
-        message: "Comment not found",
-      });
-    }
-
-    if (error.message === "FORBIDDEN") {
-      return res.status(403).json({
-        message: "You can only delete your own comment",
-      });
-    }
-
-    return res.status(500).json({
-      message: "Internal server error",
-    });
+    return res.status(200).json({ message: "Comment deleted successfully" });
+  } catch (error) {
+    return handleCommentError(res, error, "delete");
   }
 };

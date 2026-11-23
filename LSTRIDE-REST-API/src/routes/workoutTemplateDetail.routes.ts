@@ -5,7 +5,6 @@ import {
   createWorkoutTemplateDetailController,
   updateWorkoutTemplateDetailController,
   deleteWorkoutTemplateDetailController,
-  bulkUpdateWorkoutTemplateDetailsController,
 } from "../controllers/workoutTemplateDetail.controller";
 
 const router = Router();
@@ -21,12 +20,7 @@ router.post(
   createWorkoutTemplateDetailController
 );
 
-router.patch(
-  "/:templateId/bulk",
-  bulkUpdateWorkoutTemplateDetailsController
-);
-
-router.patch(
+router.put(
   "/:detailId",
   updateWorkoutTemplateDetailController
 );

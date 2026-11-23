@@ -1,3 +1,4 @@
+
 import { prisma } from "../lib/prisma";
 
 interface ExerciseQuery {
@@ -27,10 +28,13 @@ export const getExercises = async ({ name, equipment, level, category, muscle, l
       }),
     },
     select: {
-      id: true, name: true,
+      id: true,
+      name: true,
       // @ts-ignore
       primaryMuscles: true,
-      level: true, category: true, images: true,
+      level: true,
+      category: true,
+      images: true,
     },
     take: Math.min(limit, 100),
     orderBy: { name: "asc" },
@@ -40,4 +44,50 @@ export const getExercises = async ({ name, equipment, level, category, muscle, l
 // ฟังก์ชัน: ดึงข้อมูลท่าออกกำลังกายตาม ID
 export const getExerciseById = async (id: string) => {
   return prisma.exercise.findUnique({ where: { id } });
+};
+
+// ฟังก์ชัน: สร้าง Exercise
+export const createExercise = async (data: {
+  name: string;
+  force?: string | null;
+  level: string;
+  mechanic?: string | null;
+  equipment?: string | null;
+  primaryMuscles: string[];
+  secondaryMuscles: string[];
+  instructions: string[];
+  category: string;
+  images: string[];
+}) => {
+  return prisma.exercise.create({ data });
+};
+
+// ฟังก์ชัน: แก้ไข Exercise
+export const updateExercise = async (eid: string, data: {
+  name?: string;
+  force?: string | null;
+  level?: string;
+  mechanic?: string | null;
+  equipment?: string | null;
+  primaryMuscles?: string[];
+  secondaryMuscles?: string[];
+  instructions?: string[];
+  category?: string;
+  images?: string[];
+}) => {
+  const exercise = await prisma.exercise.findUnique({ where: { id: eid } });
+  if (!exercise) throw new Error("EXERCISE_NOT_FOUND");
+
+  return prisma.exercise.update({ where: { id: eid }, data });
+};
+
+// ฟังก์ชัน: ลบ Exercise
+export const deleteExercise = async (eid: string) => {
+  const exercise = await prisma.exercise.findUnique({ where: { id: eid } });
+  if (!exercise) throw new Error("EXERCISE_NOT_FOUND");
+
+  const usedExercise = await prisma.workoutTemplateDetail.count({ where: { exerciseId: eid } });
+  if (usedExercise > 0) throw new Error("EXERCISE_IN_USE");
+
+  return prisma.exercise.delete({ where: { id: eid } });
 };

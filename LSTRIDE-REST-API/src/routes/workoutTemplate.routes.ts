@@ -1,40 +1,37 @@
 import { Router } from "express";
 
-import {
-  createWorkoutTemplateController,
-  updateWorkoutTemplateController,
-  deleteWorkoutTemplateController,
-  getPublicWorkoutTemplatesController,
-  getMyWorkoutTemplatesController,
-  getFollowingWorkoutTemplatesController,
-  getWorkoutTemplateByIdController,
-} from "../controllers/workoutTemplate.controller";
+import { getPublicWorkoutTemplatesController, getMyWorkoutTemplatesController, getFollowingWorkoutTemplatesController, getWorkoutTemplateByIdController } from "../controllers/workoutTemplate.controller";
+import { createWorkoutTemplateController, updateWorkoutTemplateController, deleteWorkoutTemplateController, } from "../controllers/workoutTemplate.controller";
+
 const router = Router();
 
-// CREATE
-router.post(
+// GET PUBLIC + FOLLOWERS_ONLY
+router.get(
   "/",
-  createWorkoutTemplateController
+  getPublicWorkoutTemplatesController
 );
 
 // GET MY
-// /me ต้องอยู่ก่อน /:id
 router.get(
   "/me",
   getMyWorkoutTemplatesController
 );
 
 // GET FOLLOWING
-// /following ต้องอยู่ก่อน /:id
 router.get(
   "/following",
   getFollowingWorkoutTemplatesController
 );
 
-// GET PUBLIC + FOLLOWERS_ONLY
 router.get(
+  "/:templateId",
+  getWorkoutTemplateByIdController
+);
+
+// CREATE
+router.post(
   "/",
-  getPublicWorkoutTemplatesController
+  createWorkoutTemplateController
 );
 
 // UPDATE
@@ -47,13 +44,6 @@ router.put(
 router.delete(
   "/:id",
   deleteWorkoutTemplateController
-);
-
-// GET BY ID
-// ต้องเป็นตัวสุดท้าย
-router.get(
-  "/:id",
-  getWorkoutTemplateByIdController
 );
 
 export default router;

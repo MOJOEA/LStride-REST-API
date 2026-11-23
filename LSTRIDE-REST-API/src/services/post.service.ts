@@ -1,23 +1,38 @@
+
+import { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma";
 
-interface CreatePostData {
+type CreatePostData = {
   creatorId: string;
   title?: string;
   content: string;
-  image?: string;
+  images: string[];
   clubId?: string;
   workoutTemplateId?: string;
   activityHistoryId?: string;
-}
+};
 
-interface UpdatePostData {
+type UpdatePostData = {
   title?: string;
   content?: string;
-  image?: string;
+  existingImages?: string[];
+  newImages: string[];
   clubId?: string;
   workoutTemplateId?: string;
   activityHistoryId?: string;
-}
+};
+
+const creatorSelect = {
+  id: true,
+  name: true,
+  email: true,
+  profileImage: true,
+} satisfies Prisma.UserSelect;
+
+const postInclude = {
+  creator: { select: creatorSelect },
+  _count: { select: { likes: true } },
+} satisfies Prisma.PostInclude;
 
 // ฟังก์ชัน: ดึงรายการโพสต์
 export const getPosts = async (limit: number, start: number) => {
@@ -25,10 +40,7 @@ export const getPosts = async (limit: number, start: number) => {
     skip: start,
     take: limit,
     orderBy: { createdAt: "desc" },
-    include: {
-      creator: { select: { id: true, name: true, email: true, profileImage: true } },
-      _count: { select: { likes: true } },
-    },
+    include: postInclude,
   });
 };
 
@@ -36,10 +48,7 @@ export const getPosts = async (limit: number, start: number) => {
 export const getPostById = async (postId: string) => {
   return prisma.post.findUnique({
     where: { id: postId },
-    include: {
-      creator: { select: { id: true, name: true, email: true, profileImage: true } },
-      _count: { select: { likes: true } },
-    },
+    include: postInclude,
   });
 };
 
@@ -47,25 +56,42 @@ export const getPostById = async (postId: string) => {
 export const getPostClubById = async (clubId: string) => {
   return prisma.post.findMany({
     where: { clubId },
+    include: postInclude,
+  });
+};
+
+// ฟังก์ชัน: ดึงโพสต์ทั้งหมดของผู้ใช้
+export const getPostsByUserId = async (uid: string, limit: number, start: number) => {
+  const user = await prisma.user.findUnique({
+    where: { id: uid },
+    select: { id: true },
+  });
+
+  if (!user) throw new Error("USER_NOT_FOUND");
+
+  return prisma.post.findMany({
+    where: { creatorId: uid },
     include: {
-      creator: { select: { id: true, name: true, email: true, profileImage: true } },
-      _count: { select: { likes: true } },
+      ...postInclude,
+      _count: { select: { likes: true, comments: true } },
     },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    skip: start,
   });
 };
 
 // ฟังก์ชัน: สร้างโพสต์
 export const createPost = async (data: CreatePostData) => {
   return prisma.post.create({
-    // @ts-ignore
     data: {
       creatorId: data.creatorId,
-      title: data.title,
+      title: data.title ?? null,
       content: data.content,
-      image: data.image,
-      clubId: data.clubId,
-      workoutTemplateId: data.workoutTemplateId,
-      activityHistoryId: data.activityHistoryId,
+      images: (data.images as Prisma.InputJsonValue) ?? Prisma.JsonNull,
+      clubId: data.clubId ?? null,
+      workoutTemplateId: data.workoutTemplateId ?? null,
+      activityHistoryId: data.activityHistoryId ?? null,
     },
   });
 };
@@ -73,19 +99,34 @@ export const createPost = async (data: CreatePostData) => {
 // ฟังก์ชัน: แก้ไขโพสต์
 export const updatePost = async (postId: string, userId: string, data: UpdatePostData) => {
   const post = await prisma.post.findUnique({ where: { id: postId } });
+
   if (!post) throw new Error("POST_NOT_FOUND");
   if (post.creatorId !== userId) throw new Error("FORBIDDEN");
 
-  return prisma.post.update({
+  const oldImages = Array.isArray(post.images)
+    ? post.images.filter((image): image is string => typeof image === "string")
+    : [];
+
+  const existingImages = data.existingImages ?? oldImages;
+
+  if (existingImages.some((image) => !oldImages.includes(image))) {
+    throw new Error("INVALID_POST_IMAGE");
+  }
+
+  const removedImages = oldImages.filter((image) => !existingImages.includes(image));
+  const images = [...existingImages, ...data.newImages];
+
+  const updatedPost = await prisma.post.update({
     where: { id: postId },
-    // @ts-ignore
     data: {
-      title: data.title,
-      content: data.content,
-      image: data.image,
-      clubId: data.clubId,
-      workoutTemplateId: data.workoutTemplateId,
-      activityHistoryId: data.activityHistoryId,
+      ...(data.title !== undefined && { title: data.title }),
+      ...(data.content !== undefined && { content: data.content }),
+      ...(images !== undefined && { images: images as Prisma.InputJsonValue }),
+      ...(data.clubId !== undefined && { clubId: data.clubId }),
+      ...(data.workoutTemplateId !== undefined && { workoutTemplateId: data.workoutTemplateId }),
+      ...(data.activityHistoryId !== undefined && { activityHistoryId: data.activityHistoryId }),
     },
   });
+
+  return { post: updatedPost, removedImages };
 };

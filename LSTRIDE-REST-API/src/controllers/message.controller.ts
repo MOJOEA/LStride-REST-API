@@ -1,0 +1,70 @@
+import { Request, Response } from "express";
+import { saveChatMessage } from "../utils/firebase/managefirestore";
+import { sendChatNotification } from "../utils/firebase/subscribeFromTopic";
+import { getMe } from "../services/user.service";
+
+export const handleSendMessageRequest = async (req: Request, res: Response) => {
+  const { text, imageUrl } = req.body;
+  const { chatId } = req.params;
+  const userId = req.user?.id;
+
+  // 1. เช็กข้อมูลเบื้องต้นก่อนยิง Database (Fail Fast - เร็วที่สุด)
+  if (!chatId || !userId) {
+    return res.status(400).json({
+      success: false,
+      error: "ข้อมูลห้องแชทหรือผู้ใช้งานไม่ถูกต้อง",
+    });
+  }
+
+  if (!text?.trim() && !imageUrl?.trim()) {
+    return res.status(400).json({
+      success: false,
+      error: "กรุณาระบุข้อความหรือรูปภาพ",
+    });
+  }
+
+  try {
+    // 2. ดึงข้อมูลโปรไฟล์ผู้ส่ง
+    const user = await getMe(userId);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: "ไม่พบข้อมูลผู้ใช้งาน",
+      });
+    }
+
+    const senderId = user.id;
+    const senderName = user.name;
+    const senderAvatar = user.profileImage || "";
+
+    // 3. บันทึกข้อความลง Firestore (ขั้นตอนนี้ต้องรอเพื่อให้ได้ messageId)
+    const messageId = await saveChatMessage(
+      chatId as string,
+      senderId,
+      senderName,
+      senderAvatar,
+      text || "",
+      imageUrl || null
+    );
+
+    // 4. ยิงแจ้งเตือนแบบไม่ต้องรอ (Fire-and-Forget) ลดเวลาโหลดฝั่งแอปได้ 100-300ms
+    const notificationText = imageUrl && !text ? "ส่งรูปภาพ" : text;
+    sendChatNotification(chatId as string, senderId, senderName, notificationText).catch(
+      (fcmError) => {
+        console.error("บันทึกแชทสำเร็จ แต่ยิงแจ้งเตือนไม่ผ่าน:", fcmError);
+      }
+    );
+
+    // 5. ตอบกลับ Client ทันทีที่บันทึกลง Firestore เสร็จ
+    return res.status(200).json({
+      success: true,
+      messageId,
+    });
+  } catch (error: any) {
+    console.error("ส่งข้อความไม่สำเร็จ:", error);
+    return res.status(500).json({
+      success: false,
+      error: error.message || "เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์",
+    });
+  }
+};

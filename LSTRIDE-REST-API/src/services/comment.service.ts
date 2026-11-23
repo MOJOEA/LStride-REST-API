@@ -4,7 +4,6 @@ import { prisma } from "../lib/prisma";
 export const createComment = async (userId: string, postId: string, content: string) => {
   const post = await prisma.post.findUnique({ where: { id: postId } });
   if (!post) throw new Error("POST_NOT_FOUND");
-
   return prisma.comment.create({ data: { userId, postId, content } });
 };
 

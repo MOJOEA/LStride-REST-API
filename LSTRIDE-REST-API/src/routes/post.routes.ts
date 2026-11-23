@@ -1,6 +1,7 @@
 import { Router } from "express";
-import {createPostController, updatePostController, getPostsController, getPostByIdController, getPostClubByIdController} from "../controllers/post.controller";
-import { uploadPostImage } from "../middleware/upload_post.middleware";
+import { getPostsController, getPostByIdController, getPostClubByIdController, getPostsByUserIdController } from "../controllers/post.controller";
+import {createPostController, updatePostController } from "../controllers/post.controller";
+import { uploadPostImages, } from "../middleware/upload_post.middleware";
 
 const router = Router();
 
@@ -15,20 +16,25 @@ router.get(
 );
 
 router.get(
-    "/club/:id",
+    "/club/:cid",
     getPostClubByIdController
 );
 
+router.get(
+    "/user/:uid",
+    getPostsByUserIdController
+);
+
 router.post(
-    "/",
-    uploadPostImage.single("image"),
-    createPostController
+  "/",
+  uploadPostImages,
+  createPostController
 );
 
 router.put(
-    "/:id",
-    uploadPostImage.single("image"),
-    updatePostController
+  "/:id",
+  uploadPostImages,
+  updatePostController
 );
 
 export default router;

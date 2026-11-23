@@ -18,25 +18,36 @@ export const createClub = async (creatorId: string, data: {
 }) => prisma.$transaction(async (tx) => {
   const club = await tx.club.create({
     // @ts-ignore
-    data: { creatorId, name: data.name, description: data.description, joinPolicy: data.joinPolicy ?? "OPEN", profileImage: data.profileImage, bannerImage: data.bannerImage, chatId: randomUUID() },
+    data: { creatorId, name: data.name, description: data.description, joinPolicy: data.joinPolicy ?? "OPEN", profileImage: data.profileImage, bannerImage: data.bannerImage },
   });
   await tx.clubMember.create({ data: { userId: creatorId, clubId: club.id, role: "OWNER" } });
   return club;
 });
 
+
 // ฟังก์ชัน: แก้ไขคลับ
-export const updateClub = async (clubId: string, userId: string, data: {
-  name?: string;
-  description?: string;
-  joinPolicy?: "OPEN" | "INVITE_ONLY";
-  profileImage?: string;
-  bannerImage?: string;
-}) => {
+export const updateClub = async (
+  clubId: string,
+  userId: string,
+  data: {
+    name?: string | null;
+    description?: string | null;
+    joinPolicy?: "OPEN" | "INVITE_ONLY" | null;
+    profileImage?: string | null;
+    bannerImage?: string | null;
+  }
+) => {
   await checkClubOwner(clubId, userId);
+
+  const updateData = Object.fromEntries(
+    Object.entries(data).filter(
+      ([, value]) => value !== undefined && value !== null && value !== ""
+    )
+  );
+
   return prisma.club.update({
     where: { id: clubId },
-    // @ts-ignore
-    data: { name: data.name, description: data.description, joinPolicy: data.joinPolicy, profileImage: data.profileImage, bannerImage: data.bannerImage },
+    data: updateData,
   });
 };
 
@@ -68,12 +79,11 @@ export const getClubById = async (clubId: string, userId: string) => {
   const club = await prisma.club.findUnique({
     where: { id: clubId },
     select: {
-      id: true, creatorId: true, name: true, description: true, bannerImage: true, profileImage: true, joinPolicy: true, chatId: true, createdAt: true, updatedAt: true,
+      id: true, creatorId: true, name: true, description: true, bannerImage: true, profileImage: true, joinPolicy: true, createdAt: true, updatedAt: true,
       creator: { select: { id: true, name: true, profileImage: true } },
       _count: { select: { members: true } },
       activities: {
         orderBy: { scheduledAt: "asc" },
-        include: { creator: { select: { id: true, name: true, profileImage: true } } },
       },
     },
   });

@@ -12,52 +12,48 @@ model User {
   email        String     @unique
   gender       String     @default("Not Specified")
   password     String?
+  googleId     String?    @unique
   profileImage String?
   bio          String?    @db.VarChar(100)
   role         UserRole   @default(USER)
   status       UserStatus @default(ACTIVE)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
 
-  accounts         Account[]
-  activities       ActivityHistory[]
-  bodyProgress     BodyProgress[]
-  clubActivities   ClubActivity[]    @relation("ClubActivityCreator")
-  clubMembers      ClubMember[]
-  createdClubs     Club[]            @relation("ClubCreator")
-  comments         Comment[]
-  following        Follow[]          @relation("follower")
-  followers        Follow[]          @relation("following")
-  likes            Like[]
-  notifications    Notification[]    @relation("NotificationReceiver")
-  posts            Post[]
-  reports          Report[]
-  savedTemplates   SavedTemplate[]
-  workoutTemplates WorkoutTemplate[]
-  clubMemberHistories ClubMemberHistory[] 
+  activities          ActivityHistory[]
+  bodyProgress        BodyProgress[]
+  chatMembers         ChatMember[]
+  clubActivities      ClubActivity[]      @relation("ClubActivityCreator")
+  clubMembers         ClubMember[]
+  createdClubs        Club[]              @relation("ClubCreator")
+  comments            Comment[]
+  following           Follow[]            @relation("follower")
+  followers           Follow[]            @relation("following")
+  likes               Like[]
+  notifications       Notification[]      @relation("NotificationReceiver")
+  posts               Post[]
+  reports             Report[]
+  savedTemplates      SavedTemplate[]
+  workoutTemplates    WorkoutTemplate[]
+  clubMemberHistories ClubMemberHistory[]
+  fcmTokens           FCMToken[]
 
   @@map("users")
 }
 
-model Account {
-  id                String  @id @default(cuid())
-  userId            String
-  type              String
-  provider          String
-  providerAccountId String
-  refreshToken      String? @map("refresh_token")
-  accessToken       String? @map("access_token")
-  expiresAt         Int?    @map("expires_at")
-  tokenType         String? @map("token_type")
-  scope             String?
-  idToken           String? @map("id_token")
-  sessionState      String? @map("session_state")
-  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+model FCMToken {
+  id        String   @id @default(cuid())
+  uid       String
+  fcmtoken  String   @unique
 
-  @@unique([provider, providerAccountId])
-  @@index([userId])
-  @@map("accounts")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [uid], references: [id], onDelete: Cascade)
+
+  @@index([uid])
+  @@map("fcm_tokens")
 }
 
 model Post {
@@ -66,17 +62,14 @@ model Post {
   clubId    String?
   title     String?
   content   String
-
-  image             String?
+  images             Json?
   workoutTemplateId String?
-  activityHistoryId String?
 
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
-  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   comments        Comment[]
   likes           Like[]
-  activityHistory ActivityHistory? @relation(fields: [activityHistoryId], references: [id])
   club            Club?            @relation(fields: [clubId], references: [id], onDelete: Cascade)
   creator         User             @relation(fields: [creatorId], references: [id], onDelete: Cascade)
   workoutTemplate WorkoutTemplate? @relation(fields: [workoutTemplateId], references: [id])
@@ -85,7 +78,6 @@ model Post {
   @@index([creatorId])
   @@index([clubId])
   @@index([workoutTemplateId])
-  @@index([activityHistoryId])
   @@index([createdAt])
   @@map("posts")
 }
@@ -94,9 +86,10 @@ model Like {
   id        String   @id @default(cuid())
   userId    String
   postId    String
-  createdAt DateTime @default(now())
   post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
 
   @@unique([userId, postId])
   @@index([postId])
@@ -108,10 +101,11 @@ model Comment {
   userId    String
   postId    String
   content   String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
   post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([postId])
   @@index([userId])
@@ -122,10 +116,11 @@ model Follow {
   id          String   @id @default(cuid())
   followerId  String
   followingId String
-  chatId      String   
+
   createdAt   DateTime @default(now())
-  follower    User     @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
-  following   User     @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  follower  User @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
 
   @@unique([followerId, followingId])
   @@index([followingId])
@@ -138,8 +133,10 @@ model Report {
   postId     String
   reason     String
   status     ReportStatus @default(PENDING)
-  createdAt  DateTime     @default(now())
   reviewedAt DateTime?
+
+  createdAt  DateTime     @default(now())
+
   post       Post         @relation(fields: [postId], references: [id], onDelete: Cascade)
   reporter   User         @relation(fields: [reporterId], references: [id], onDelete: Cascade)
 
@@ -149,35 +146,37 @@ model Report {
 }
 
 model Club {
-  id            String         @id @default(cuid())
-  creatorId     String
-  name          String
-  description   String?
-  bannerImage   String?
-  profileImage  String?
-  joinPolicy    ClubJoinPolicy @default(OPEN)
-  chatId        String         @unique
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  id           String         @id @default(cuid())
+  creatorId    String
+  name         String
+  description  String?
+  bannerImage  String?
+  profileImage String?
+  joinPolicy   ClubJoinPolicy @default(OPEN)
+  
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
   activities    ClubActivity[]
   members       ClubMember[]
-  creator       User           @relation("ClubCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  creator       User                @relation("ClubCreator", fields: [creatorId], references: [id], onDelete: Cascade)
   notifications Notification[]
   posts         Post[]
-  histories     ClubMemberHistory[] 
+  histories     ClubMemberHistory[]
+  chatroom      Chatroom?
 
   @@index([creatorId])
   @@map("clubs")
 }
 
 model ClubMember {
-  id       String           @id @default(cuid())
+  id       String   @id @default(cuid())
   userId   String
   clubId   String
-  role     ClubRole         @default(MEMBER)
-  joinedAt DateTime         @default(now())
-  club     Club             @relation(fields: [clubId], references: [id], onDelete: Cascade)
-  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role     ClubRole @default(MEMBER)
+  joinedAt DateTime @default(now())
+  club     Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, clubId])
   @@index([clubId])
@@ -200,17 +199,14 @@ model ClubActivity {
 }
 
 model ClubMemberHistory {
-  id        String   @id @default(cuid())
-
+  id        String                  @id @default(cuid())
   clubId    String
   userId    String
-
   action    ClubMemberHistoryAction
+  createdAt DateTime                @default(now())
 
-  createdAt DateTime @default(now())
-
-  club      Club @relation(fields: [clubId], references: [id], onDelete: Cascade)
-  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  club Club @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([clubId])
   @@index([userId])
@@ -218,9 +214,37 @@ model ClubMemberHistory {
   @@map("club_member_history")
 }
 
-enum ClubMemberHistoryAction {
-  JOIN
-  LEAVE
+model Chatroom {
+  id          String   @id @default(cuid())
+  type        ChatType @default(single)
+  targetId1   String?
+  targetId2   String?
+  clubId      String?  @unique
+  lastMessage String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  club    Club?        @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  members ChatMember[]
+
+  @@unique([targetId1, targetId2])
+  @@index([clubId])
+  @@map("chatrooms")
+}
+
+model ChatMember {
+  id        String   @id @default(cuid())
+  chatId    String   @map("chat_id")
+  uid       String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  chatroom Chatroom @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [uid], references: [id], onDelete: Cascade)
+
+  @@unique([chatId, uid])
+  @@index([uid])
+  @@map("chat_members")
 }
 
 model Exercise {
@@ -237,9 +261,10 @@ model Exercise {
   images           String[]
 
   templateDetails WorkoutTemplateDetail[]
+  activityHistories ActivityHistory[]
 
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([name])
   @@index([level])
@@ -267,19 +292,19 @@ model WorkoutTemplate {
 }
 
 model WorkoutTemplateDetail {
-  id         String          @id @default(cuid())
+  id         String @id @default(cuid())
   templateId String
   exerciseId String
   sets       Int
   reps       Int
   weight     Float?
- 
-  exercise   Exercise        @relation(fields: [exerciseId], references: [id])
-  template   WorkoutTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
 
+  exercise Exercise        @relation(fields: [exerciseId], references: [id])
+  template WorkoutTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, exerciseId])
   @@index([templateId])
   @@index([exerciseId])
-  @@unique([templateId, exerciseId])
   @@map("workout_template_details")
 }
 
@@ -297,16 +322,19 @@ model SavedTemplate {
 }
 
 model ActivityHistory {
-  id        String       @id @default(cuid())
-  userId    String
-  type      ActivityType
-  data      Json
-  createdAt DateTime     @default(now())
-  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  posts     Post[]
+  id         String   @id @default(cuid())
+  userId     String
+  exerciseId String
+  sets       Int
+  reps       Int
+  weight     Float?
+  createdAt  DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
 
   @@index([userId])
-  @@index([type])
+  @@index([exerciseId])
   @@index([createdAt])
   @@map("activity_histories")
 }
@@ -343,6 +371,15 @@ model Notification {
   @@map("notifications")
 }
 
+enum ClubMemberHistoryAction {
+  JOIN
+  LEAVE
+}
+
+enum ChatType {
+  single
+  group
+}
 
 enum UserRole {
   USER
@@ -369,11 +406,6 @@ enum Visibility {
   PUBLIC
   FOLLOWERS_ONLY
   PRIVATE
-}
-
-enum ActivityType {
-  RUNNING
-  WORKOUT
 }
 
 enum ReportStatus {
