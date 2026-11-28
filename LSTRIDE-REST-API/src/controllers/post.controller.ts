@@ -12,7 +12,7 @@ export const createPostController = async (req: Request, res: Response) => {
     const images = files.map((file) => `/uploads/posts/${file.filename}`);
     const { title, content, clubId, workoutTemplateId, activityHistoryId } = req.body;
 
-    if (!content || content.trim() === "") {
+    if ( !title || title.trim() === "" || !content || content.trim() === "" ) {
       await cleanupUploadedImages(files);
       return res.status(400).json({ message: "Content is required" });
     }
@@ -51,7 +51,7 @@ export const updatePostController = async (req: Request, res: Response) => {
     // @ts-ignore
     const result = await updatePost(id, userId, {
       title: title || undefined,
-      content,
+      content: content || undefined,
       existingImages,
       newImages,
       clubId: clubId || undefined,

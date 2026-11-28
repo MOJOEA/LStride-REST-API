@@ -5,6 +5,26 @@ import { Visibility } from "@prisma/client";
 import { getPublicWorkoutTemplates, getMyWorkoutTemplates, getFollowingWorkoutTemplates, getWorkoutTemplateById } from "../services/workoutTemplate.service";
 import { createWorkoutTemplate, updateWorkoutTemplate, deleteWorkoutTemplate,} from "../services/workoutTemplate.service";
 
+// ฟังก์ชัน: จัดการ Error ของ Workout Template
+const handleControllerError = (res: Response, error: unknown, defaultMessage: string) => {
+  console.error(error);
+  const errorMessage = error instanceof Error ? error.message : "";
+  if (errorMessage === "TEMPLATE_NOT_FOUND") { return res.status(404).json({ message: "Workout template not found" });}
+  if (errorMessage === "FORBIDDEN") { const message = defaultMessage.includes("get") ? "You do not have permission to view this template" : "You are not the creator of this template"; return res.status(403).json({ message });}
+
+  return res.status(500).json({ message: defaultMessage });
+};
+
+// ฟังก์ชัน: สร้าง Response Error
+const sendError = (res: Response, statusCode: number, message: string) => {
+  return res.status(statusCode).json({ message });
+};
+
+// ฟังก์ชัน: ตรวจสอบ Visibility
+const isValidVisibility = (visibility: unknown): visibility is Visibility => {
+  return Object.values(Visibility).includes(visibility as Visibility);
+};
+
 export const getWorkoutTemplateByIdController = async (req: Request, res: Response) => {
   try {
     const { templateId } = req.params;
@@ -75,7 +95,7 @@ export const deleteWorkoutTemplateController = async (req: Request, res: Respons
 export const getPublicWorkoutTemplatesController = async (req: Request, res: Response) => {
   try {
     const userId = req.user!.id;
-    const limit = getTemplateLimit(req);
+    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
     const templates = await getPublicWorkoutTemplates(userId, limit);
 
     return res.status(201).json({ data: templates,});
@@ -88,7 +108,7 @@ export const getPublicWorkoutTemplatesController = async (req: Request, res: Res
 export const getMyWorkoutTemplatesController = async (req: Request, res: Response) => {
   try {
     const userId = req.user!.id;
-    const limit = getTemplateLimit(req);
+    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
     const templates = await getMyWorkoutTemplates(userId, limit);
 
     return res.status(201).json({ data: templates,});
@@ -101,7 +121,7 @@ export const getMyWorkoutTemplatesController = async (req: Request, res: Respons
 export const getFollowingWorkoutTemplatesController = async (req: Request, res: Response) => {
   try {
     const userId = req.user!.id;
-    const limit = getTemplateLimit(req);
+    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
     const templates = await getFollowingWorkoutTemplates(userId, limit);
     
     return res.status(201).json({ data: templates, });
@@ -114,40 +134,4 @@ export const getFollowingWorkoutTemplatesController = async (req: Request, res: 
 // ฟังก์ชัน: ส่ง Response สำเร็จ
 const sendSuccess = (res: Response, data: unknown, statusCode = 200) => {
   return res.status(statusCode).json(data);
-};
-
-// ฟังก์ชัน: ส่ง Response Error
-const sendError = (res: Response, statusCode: number, message: string) => {
-  return res.status(statusCode).json({ message });
-};
-
-// ฟังก์ชัน: จัดการ Error ของ Workout Template
-const handleControllerError = (res: Response, error: unknown, defaultMessage: string) => {
-  console.error(error);
-
-  const errorMessage = error instanceof Error ? error.message : "";
-
-  if (errorMessage === "TEMPLATE_NOT_FOUND") {
-    return sendError(res, 404, "Workout template not found");
-  }
-
-  if (errorMessage === "FORBIDDEN") {
-    const message = defaultMessage.includes("get")
-      ? "You do not have permission to view this template"
-      : "You are not the creator of this template";
-
-    return sendError(res, 403, message);
-  }
-
-  return sendError(res, 500, defaultMessage);
-};
-
-// ฟังก์ชัน: ตรวจสอบ Visibility
-const isValidVisibility = (visibility: unknown): visibility is Visibility => {
-  return Object.values(Visibility).includes(visibility as Visibility);
-};
-
-// ฟังก์ชัน: ดึงจำนวน Template ตาม Limit
-const getTemplateLimit = (req: Request) => {
-  return Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
 };

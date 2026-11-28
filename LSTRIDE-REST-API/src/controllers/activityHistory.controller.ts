@@ -45,15 +45,10 @@ export const createActivityHistoryController = async ( req: Request, res: Respon
       });
     }
 
-    const result = await createActivityHistories(
-      userId,
-      activities
-    );
+    const result = await createActivityHistories(userId, activities);
 
     return res.status(201).json({
       message: "Activity histories created successfully",
-      count: result.length,
-      data: result,
     });
   } catch (error) {
     return res.status(500).json({

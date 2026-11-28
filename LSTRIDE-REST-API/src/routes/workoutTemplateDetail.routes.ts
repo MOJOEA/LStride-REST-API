@@ -1,19 +1,12 @@
 import { Router } from "express";
 
 import {
-  getWorkoutTemplateDetailsController,
   createWorkoutTemplateDetailController,
   updateWorkoutTemplateDetailController,
   deleteWorkoutTemplateDetailController,
 } from "../controllers/workoutTemplateDetail.controller";
 
 const router = Router();
-
-
-router.get(
-  "/:templateId",
-  getWorkoutTemplateDetailsController
-);
 
 router.post(
   "/:templateId",

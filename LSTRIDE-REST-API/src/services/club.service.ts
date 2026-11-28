@@ -26,9 +26,7 @@ export const createClub = async (creatorId: string, data: {
 
 
 // ฟังก์ชัน: แก้ไขคลับ
-export const updateClub = async (
-  clubId: string,
-  userId: string,
+export const updateClub = async ( clubId: string, userId: string,
   data: {
     name?: string | null;
     description?: string | null;
@@ -67,10 +65,12 @@ export const getClubs = async (limit: number, start: number, name?: string) => {
     take: limit,
     orderBy: { createdAt: "desc" },
     select: {
-      id: true, name: true, description: true, profileImage: true, bannerImage: true,
+      id: true, creatorId: true, name: true, description: true, bannerImage: true, profileImage: true, joinPolicy: true,
       creator: { select: { id: true, name: true, profileImage: true } },
       _count: { select: { members: true } },
-    },
+      activities: {
+        orderBy: { scheduledAt: "asc" },
+    },}
   });
 };
 
@@ -79,7 +79,7 @@ export const getClubById = async (clubId: string, userId: string) => {
   const club = await prisma.club.findUnique({
     where: { id: clubId },
     select: {
-      id: true, creatorId: true, name: true, description: true, bannerImage: true, profileImage: true, joinPolicy: true, createdAt: true, updatedAt: true,
+      id: true, creatorId: true, name: true, description: true, bannerImage: true, profileImage: true, joinPolicy: true,
       creator: { select: { id: true, name: true, profileImage: true } },
       _count: { select: { members: true } },
       activities: {

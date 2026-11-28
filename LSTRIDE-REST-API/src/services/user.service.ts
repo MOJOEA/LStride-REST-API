@@ -4,17 +4,9 @@ import { prisma } from "../lib/prisma";
 import { hashPassword, comparePassword } from "../utils/password";
 
 const userSelect = {
-  id: true,
-  name: true,
-  gender: true,
-  email: true,
-  bio: true,
-  profileImage: true,
+  id: true, name: true, gender: true, email: true, bio: true, profileImage: true,
   _count: {
-    select: {
-      following: true,
-      followers: true,
-    },
+    select: { following: true, followers: true, },
   },
 } satisfies Prisma.UserSelect;
 

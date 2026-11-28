@@ -12,7 +12,6 @@ export const getReportsController = async (req: Request, res: Response) => {
     const reports = await getReports(limit, start);
 
     return res.status(200).json({
-      success: true,
       data: reports,
     });
   } catch (error) {
@@ -35,7 +34,6 @@ export const createReportController = async (req: Request, res: Response) => {
     const report = await createReport(req.user.id, pid as string, reason.trim());
 
     return res.status(201).json({
-      success: true,
       data: report,
     });
   } catch (error) {
@@ -50,7 +48,6 @@ export const deleteReportController = async (req: Request, res: Response) => {
     await deleteReport(rid as string);
 
     return res.status(200).json({
-      success: true,
       message: "Report deleted successfully",
     });
   } catch (error) {

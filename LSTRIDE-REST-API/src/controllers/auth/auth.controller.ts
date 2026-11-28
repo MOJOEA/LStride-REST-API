@@ -1,7 +1,7 @@
 
 import { Request, Response } from "express";
 import { register, login, loginWithGoogle } from "../../services/auth/auth.service";
-import { registerSchema, loginSchema, googleLoginSchema } from "../../Validation/auth/auth.validation";
+import { registerSchema, loginSchema, googleLoginSchema } from "../../../data/Validation/auth/auth.validation";
 
 import { createFirebaseCustomToken } from "../../utils/firebase/customToken";
 import { handleUserLogin, handleUserLogout } from "../../utils/firebase/subscribeFromTopic";

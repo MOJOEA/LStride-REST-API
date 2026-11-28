@@ -1,5 +1,7 @@
 
+import { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma";
+import {bodyProgressSelect, datatype } from "../model/bodyProgress.model"
 
 // ฟังก์ชัน: ตรวจสอบและแปลงเดือน
 const getMonthRange = (date: string) => {
@@ -12,7 +14,6 @@ const getMonthRange = (date: string) => {
     end: new Date(Date.UTC(year!, month!, 1))
   };
 };
-
 
 // ฟังก์ชัน: ตรวจสอบวันที่บันทึก
 const validateRecordedAt = (recordedAt: Date, date: string) => {
@@ -35,49 +36,32 @@ export const getBodyProgress = async (userId: string, date: string) => {
         lt: end
       }
     },
-    orderBy: { recordedAt: "desc" }
+    orderBy: { recordedAt: "desc" },
+    select: bodyProgressSelect
   });
 };
 
 // ฟังก์ชัน: สร้างข้อมูล BodyProgress ตามเดือน
-export const createBodyProgress = async (
-  userId: string,
-  date: string,
-  data: {
-    weight?: number;
-    height?: number;
-    photo?: string;
-    recordedAt?: string;
-  }
-) => {
+export const createBodyProgress = async ( userId: string, date: string, data: datatype ) => {
   const { start } = getMonthRange(date);
-  const recordedAt = data.recordedAt ? new Date(data.recordedAt) : start;
+  const recordedAt = data.recordedAt !== undefined ? new Date(data.recordedAt) : start;
 
   validateRecordedAt(recordedAt, date);
 
-    return prisma.bodyProgress.create({
+  return prisma.bodyProgress.create({
     data: {
       userId,
       ...(data.weight !== undefined && { weight: data.weight }),
       ...(data.height !== undefined && { height: data.height }),
       ...(data.photo !== undefined && { photo: data.photo }),
       recordedAt
-    }
+    },
+    select: bodyProgressSelect
   });
-
 };
 
 // ฟังก์ชัน: แก้ไขข้อมูล BodyProgress
-export const updateBodyProgress = async (
-  userId: string,
-  bid: string,
-  data: {
-    weight?: number;
-    height?: number;
-    photo?: string;
-    recordedAt?: string;
-  }
-) => {
+export const updateBodyProgress = async ( userId: string, bid: string, data: datatype) => {
   const progress = await prisma.bodyProgress.findFirst({
     where: { id: bid, userId }
   });
@@ -93,7 +77,7 @@ export const updateBodyProgress = async (
     validateRecordedAt(recordedAt, date);
   }
 
-    return prisma.bodyProgress.update({
+  return prisma.bodyProgress.update({
     where: { id: bid },
     data: {
       ...(data.weight !== undefined && { weight: data.weight }),
@@ -102,9 +86,9 @@ export const updateBodyProgress = async (
       ...(data.recordedAt !== undefined && {
         recordedAt: new Date(data.recordedAt)
       })
-    }
+    },
+    select: bodyProgressSelect
   });
-
 };
 
 // ฟังก์ชัน: ลบข้อมูล BodyProgress

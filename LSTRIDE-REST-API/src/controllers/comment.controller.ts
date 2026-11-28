@@ -1,20 +1,9 @@
 
 import { Request, Response } from "express";
 import { createComment, getCommentsByPost, updateComment, deleteComment } from "../services/comment.service";
-
+import { handleCommentError } from "../Error/comment.error";
 // ฟังก์ชัน: ตรวจสอบ Content
 const validateContent = (content: unknown) => typeof content === "string" && content.length > 0;
-
-// ฟังก์ชัน: จัดการ Error ของ Comment
-const handleCommentError = (res: Response, error: unknown, action?: string) => {
-  if (error instanceof Error) {
-    if (error.message === "POST_NOT_FOUND") return res.status(404).json({ message: "Post not found" });
-    if (error.message === "COMMENT_NOT_FOUND") return res.status(404).json({ message: "Comment not found" });
-    if (error.message === "FORBIDDEN" && action) return res.status(403).json({ message: `You can only ${action} your own comment` });
-  }
-
-  return res.status(500).json({ message: "Internal server error" });
-};
 
 // ฟังก์ชัน: สร้าง Comment
 export const createCommentController = async (req: Request, res: Response) => {

@@ -36,7 +36,6 @@ const formatUser = (user: CreatorPayload) => ({
 export const followUser = async (followerId: string, followingId: string) => {
   if (followerId === followingId) throw new Error("CANNOT_FOLLOW_SELF");
 
-  const sortedIds = [followerId, followingId].sort();
   const targetUser = await prisma.user.findUnique({ where: { id: followingId } });
 
   if (!targetUser) throw new Error("USER_NOT_FOUND");
@@ -52,16 +51,7 @@ export const followUser = async (followerId: string, followingId: string) => {
       data: { followerId, followingId },
     });
 
-    const notification = await tx.notification.create({
-      data: {
-        receiverId: followingId,
-        userId: followerId,
-        type: "NEW_FOLLOWER",
-        data: { followerId },
-      },
-    });
-
-    return { follow, notification };
+    return { follow };
   });
 };
 
@@ -78,11 +68,7 @@ export const unfollowUser = async (followerId: string, followingId: string) => {
 export const getFollowers = async (uid: string, limit: number, start: number) => {
   const follows = await prisma.follow.findMany({
     where: { followingId: uid },
-    select: {
-      follower: {
-        select: creatorSelect,
-      },
-    },
+    select: { follower: { select: creatorSelect,},},
     orderBy: { createdAt: "desc" },
     take: limit,
     skip: start,
@@ -95,11 +81,7 @@ export const getFollowers = async (uid: string, limit: number, start: number) =>
 export const getFollowing = async (uid: string, limit: number, start: number) => {
   const follows = await prisma.follow.findMany({
     where: { followerId: uid },
-    select: {
-      following: {
-        select: creatorSelect,
-      },
-    },
+    select: { following: { select: creatorSelect,},},
     orderBy: { createdAt: "desc" },
     take: limit,
     skip: start,

@@ -59,11 +59,7 @@ export const createClubActivity = async (
   const club = await prisma.club.findUnique({ where: { id: clubId } });
   if (!club) throw new Error("CLUB_NOT_FOUND");
 
-  const member = await prisma.clubMember.findFirst({
-    where: { userId, clubId }
-  });
-
-  if (club.creatorId !== userId && !member) throw new Error("FORBIDDEN");
+  if (club.creatorId !== userId ) throw new Error("FORBIDDEN");
 
   return prisma.clubActivity.create({
     data: {
