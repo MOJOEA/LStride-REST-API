@@ -1,20 +1,10 @@
 
 import { Request, Response } from "express";
+import { handleClubActivityError } from "../Error/clubEvent.controller.error";
 import { getClubActivities, createClubActivity, updateClubActivity, deleteClubActivity } from "../services/clubEvent.service";
 
 // ฟังก์ชัน: จัดการ Error ของ ClubActivity
-const handleClubActivityError = (res: Response, error: unknown, action: string) => {
-  if (error instanceof Error) {
-    if (error.message === "CLUB_NOT_FOUND") return res.status(404).json({ message: "Club not found" });
-    if (error.message === "CLUB_ACTIVITY_NOT_FOUND") return res.status(404).json({ message: "Club activity not found" });
-    if (error.message === "FORBIDDEN") return res.status(403).json({ message: "Forbidden" });
-    if (error.message === "INVALID_SCHEDULED_AT") return res.status(400).json({ message: "Invalid scheduled date" });
-    if (error.message === "INVALID_PAGINATION") return res.status(400).json({ message: "Invalid pagination parameters" });
-  }
 
-  console.error(`Error in ${action}:`, error);
-  return res.status(500).json({ message: "Internal server error" });
-};
 
 // ฟังก์ชัน: ดึงกิจกรรมของ Club
 export const getClubActivitiesController = async (req: Request, res: Response) => {
@@ -25,7 +15,7 @@ export const getClubActivitiesController = async (req: Request, res: Response) =
 
     const data = await getClubActivities(cid as string, limit, start);
 
-    return res.status(200).json({ success: true, data });
+    return res.status(200).json({ data });
   } catch (error) {
     return handleClubActivityError(res, error, "getClubActivitiesController");
   }
@@ -45,7 +35,7 @@ export const createClubActivityController = async (req: Request, res: Response) 
       scheduledAt
     });
 
-    return res.status(201).json({ success: true, data });
+    return res.status(201).json({ data });
   } catch (error) {
     return handleClubActivityError(res, error, "createClubActivityController");
   }
@@ -65,7 +55,7 @@ export const updateClubActivityController = async (req: Request, res: Response) 
       scheduledAt
     });
 
-    return res.status(200).json({ success: true, data });
+    return res.status(200).json({ data });
   } catch (error) {
     return handleClubActivityError(res, error, "updateClubActivityController");
   }

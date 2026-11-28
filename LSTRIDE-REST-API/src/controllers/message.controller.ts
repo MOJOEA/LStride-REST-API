@@ -11,15 +11,13 @@ export const handleSendMessageRequest = async (req: Request, res: Response) => {
   // 1. เช็กข้อมูลเบื้องต้นก่อนยิง Database (Fail Fast - เร็วที่สุด)
   if (!chatId || !userId) {
     return res.status(400).json({
-      success: false,
-      error: "ข้อมูลห้องแชทหรือผู้ใช้งานไม่ถูกต้อง",
+      message: "ข้อมูลห้องแชทหรือผู้ใช้งานไม่ถูกต้อง",
     });
   }
 
   if (!text?.trim() && !imageUrl?.trim()) {
     return res.status(400).json({
-      success: false,
-      error: "กรุณาระบุข้อความหรือรูปภาพ",
+      message: "กรุณาระบุข้อความหรือรูปภาพ",
     });
   }
 
@@ -28,8 +26,7 @@ export const handleSendMessageRequest = async (req: Request, res: Response) => {
     const user = await getMe(userId);
     if (!user) {
       return res.status(404).json({
-        success: false,
-        error: "ไม่พบข้อมูลผู้ใช้งาน",
+        message: "ไม่พบข้อมูลผู้ใช้งาน",
       });
     }
 
@@ -56,15 +53,11 @@ export const handleSendMessageRequest = async (req: Request, res: Response) => {
     );
 
     // 5. ตอบกลับ Client ทันทีที่บันทึกลง Firestore เสร็จ
-    return res.status(200).json({
-      success: true,
-      messageId,
-    });
+    return res.status(200).json({ data: { messageId } });
   } catch (error: any) {
     console.error("ส่งข้อความไม่สำเร็จ:", error);
     return res.status(500).json({
-      success: false,
-      error: error.message || "เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์",
+      message: error.message || "เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์",
     });
   }
 };

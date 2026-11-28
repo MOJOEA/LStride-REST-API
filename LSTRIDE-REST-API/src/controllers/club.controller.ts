@@ -1,5 +1,6 @@
 
 import { Request, Response } from "express";
+import { handleClubError } from "../Error/club.controller.error";
 import { createClub, updateClub, deleteClub, getClubs, getClubById } from "../services/club.service";
 import { getClubChatId, getOrCreateClubChat } from "../services/chatroom.service";
 import { getChatroomMemberTokens } from "../services/fcm.service";
@@ -14,15 +15,7 @@ const getImagePath = ( files: { [fieldname: string]: Express.Multer.File[] } | u
 };
 
 // ฟังก์ชัน: จัดการ Error ของ Club
-const handleClubError = (res: Response, error: unknown, action: string) => {
-  if (error instanceof Error) {
-    if (error.message === "Club not found") return res.status(404).json({ message: "Club not found" });
-    if (error.message === "Forbidden") return res.status(403).json({ message: `Only club owner can ${action} this club` });
-  }
 
-  console.error(`Error in ${action}:`, error);
-  return res.status(500).json({ message: "Internal server error" });
-};
 
 // ฟังก์ชัน: สร้าง Club
 export const createClubController = async (req: Request, res: Response) => {
@@ -45,7 +38,7 @@ export const createClubController = async (req: Request, res: Response) => {
       handleJoinChatroom(userId, chatId)
     ]);
 
-    return res.status(201).json(club);
+    return res.status(201).json({ data: club });
   } catch (error) {
     return handleClubError(res, error, "create");
   }
@@ -75,7 +68,7 @@ export const updateClubController = async (req: Request, res: Response) => {
       bannerImage
     });
 
-    return res.status(200).json(club);
+    return res.status(200).json({ data: club });
   } catch (error) {
     return handleClubError(res, error, "update");
   }
@@ -118,7 +111,7 @@ export const getClubsController = async (req: Request, res: Response) => {
 
     const clubs = await getClubs(limit, start, name);
 
-    return res.status(200).json({ limit, start, name: name ?? null, data: clubs });
+    return res.status(200).json({ data: { limit, start, name: name ?? null, clubs } });
   } catch (error) {
     return handleClubError(res, error, "getClubs");
   }
@@ -132,7 +125,7 @@ export const getClubByIdController = async (req: Request, res: Response) => {
 
     const club = await getClubById(clubId as string, userId);
 
-    return res.status(200).json(club);
+    return res.status(200).json({ data: club });
   } catch (error) {
     return handleClubError(res, error, "getClubById");
   }

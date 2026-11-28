@@ -1,5 +1,6 @@
 
 import { Request, Response } from "express";
+import { handlePostError, parseExistingImages } from "../Error/post.controller.error";
 import { createPost, updatePost, getPosts, getPostById, getPostClubById, getPostsByUserId } from "../services/post.service";
 import { deletePostImages, cleanupUploadedImages } from "../services/post-image.service";
 
@@ -27,7 +28,7 @@ export const createPostController = async (req: Request, res: Response) => {
       activityHistoryId: activityHistoryId || undefined,
     });
 
-    return res.status(201).json({ message: "Post created successfully", post, });
+    return res.status(201).json({ data: post });
   } catch (error) {
     await cleanupUploadedImages(files);
     return handlePostError(res, error, "create");
@@ -66,7 +67,7 @@ export const updatePostController = async (req: Request, res: Response) => {
     } catch {
     }
 
-    return res.status(200).json({ message: "Post updated successfully", post: result.post, });
+    return res.status(200).json({ data: result.post });
   } catch (error) {
     if (!databaseUpdated) {
       await cleanupUploadedImages(files);
@@ -83,10 +84,9 @@ export const getPostsController = async (req: Request, res: Response) => {
     const start = req.query.start ? Number(req.query.start) : 0;
     const posts = await getPosts(limit, start);
     
-    return res.status(200).json({ posts });
+    return res.status(200).json({ data: posts });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({ message: "Failed to get posts" });
+    return handlePostError(res, error, "getPosts");
   }
 };
 
@@ -97,10 +97,9 @@ export const getPostByIdController = async (req: Request, res: Response) => {
     const post = await getPostById(id as string);
 
     if (!post) return res.status(404).json({ message: "Post not found" });
-    return res.status(200).json({ post });
+    return res.status(200).json({ data: post });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({ message: "Failed to get post" });
+    return handlePostError(res, error, "get");
   }
 };
 
@@ -111,10 +110,9 @@ export const getPostClubByIdController = async (req: Request, res: Response) => 
     const post = await getPostClubById(cid as string);
 
     if (!post) return res.status(404).json({ message: "Post not found" });
-    return res.status(200).json({ post });
+    return res.status(200).json({ data: post });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({ message: "Failed to get post" });
+    return handlePostError(res, error, "get");
   }
 };
 
@@ -128,40 +126,9 @@ export const getPostsByUserIdController = async (req: Request, res: Response) =>
     const posts = await getPostsByUserId(uid as string, limit, start);
 
     return res.status(200).json({ 
-      success: true, 
       data: posts, 
     });
   } catch (error) {
-    if (error instanceof Error && error.message === "USER_NOT_FOUND") {
-      return res.status(404).json({ message: "User not found" });
-    }
-
-    console.error("Error in getPostsByUserIdController:", error);
-    return res.status(500).json({ message: "Internal server error" });
+    return handlePostError(res, error, "getByUser");
   }
-};
-
-//---------------------------------------------------------------------------------------------------
-// ฟังก์ชัน: จัดการ Error ของ Post
-const handlePostError = (res: Response, error: unknown, action: "create" | "update" | "get") => {
-  if (error instanceof Error) {
-    if (error.message === "POST_NOT_FOUND") return res.status(404).json({ message: "Post not found" });
-    if (error.message === "FORBIDDEN" && action === "update") return res.status(403).json({ message: "You can only edit your own post" });
-  }
-
-  console.error(error);
-  return res.status(500).json({ message: action === "create" ? "Failed to create post" : action === "update" ? "Failed to update post" : "Failed to get post" });
-};
-
-// ฟังก์ชัน: แปลงข้อมูลรูปภาพเดิม
-const parseExistingImages = (value: unknown): string[] | undefined => {
-  if (value === undefined) return undefined;
-
-  const images = typeof value === "string" ? JSON.parse(value) : value;
-
-  if (!Array.isArray(images) || !images.every((image) => typeof image === "string")) {
-    throw new Error("INVALID_IMAGES");
-  }
-
-  return images;
 };
