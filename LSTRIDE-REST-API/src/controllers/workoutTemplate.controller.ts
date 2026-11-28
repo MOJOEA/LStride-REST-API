@@ -9,11 +9,6 @@ import { createWorkoutTemplate, updateWorkoutTemplate, deleteWorkoutTemplate,} f
 // ฟังก์ชัน: จัดการ Error ของ Workout Template
 
 
-// ฟังก์ชัน: สร้าง Response Error
-const sendError = (res: Response, statusCode: number, message: string) => {
-  return res.status(statusCode).json({ message });
-};
-
 // ฟังก์ชัน: ตรวจสอบ Visibility
 const isValidVisibility = (visibility: unknown): visibility is Visibility => {
   return Object.values(Visibility).includes(visibility as Visibility);
@@ -25,7 +20,7 @@ export const getWorkoutTemplateByIdController = async (req: Request, res: Respon
     // @ts-ignore
     const result = await getWorkoutTemplateById(templateId);
 
-    return sendSuccess(res, result);
+    return res.status(200).json({ data: result });
   } catch (error) {
     return handleControllerError(res, error, "Failed to get workout template details");
   }
@@ -37,8 +32,8 @@ export const createWorkoutTemplateController = async (req: Request, res: Respons
     const userId = req.user!.id;
     const { name, description, visibility } = req.body;
 
-    if (!name) return sendError(res, 400, "name is required");
-    if (visibility && !isValidVisibility(visibility)) return sendError(res, 400, "Invalid visibility");
+    if (!name) return res.status(400).json({ message: "name is required" });
+    if (visibility && !isValidVisibility(visibility)) return res.status(400).json({ message: "Invalid visibility" });
 
     const template = await createWorkoutTemplate(userId, { name, description, visibility });
 
@@ -56,11 +51,11 @@ export const updateWorkoutTemplateController = async (req: Request, res: Respons
     const { name, description, visibility } = req.body;
 
     if ( name === undefined || description === undefined || visibility === undefined ) {
-      return sendError(res, 400, "All fields are required");
+      return res.status(400).json({ message: "All fields are required" });
     }
 
     if (visibility && !isValidVisibility(visibility)) {
-      return sendError(res, 400, "Invalid visibility");
+      return res.status(400).json({ message: "Invalid visibility" });
     }
 
     const template = await updateWorkoutTemplate(id as string, userId, { name, description, visibility, });
@@ -122,10 +117,4 @@ export const getFollowingWorkoutTemplatesController = async (req: Request, res: 
   } catch (error) {
     return handleControllerError(res, error, "Failed to get following workout templates");
   }
-};
-
-//-----------------------------------------------------------------------------------------------------
-// ฟังก์ชัน: ส่ง Response สำเร็จ
-const sendSuccess = (res: Response, data: unknown, statusCode = 200) => {
-  return res.status(statusCode).json({ data });
 };

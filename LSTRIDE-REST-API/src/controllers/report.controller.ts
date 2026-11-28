@@ -55,6 +55,3 @@ export const deleteReportController = async (req: Request, res: Response) => {
     return handleReportError(res, error, "deleteReportController");
   }
 };
-
-//----------------------------------------------------------------------------------------------------------------
-// ฟังก์ชัน: จัดการ Error ของ Report

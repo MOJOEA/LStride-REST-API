@@ -3,9 +3,6 @@ import { Request, Response } from "express";
 import { handleControllerError } from "../Error/workoutTemplateDetail.controller.error";
 import { createWorkoutTemplateDetail, updateWorkoutTemplateDetail, deleteWorkoutTemplateDetail, } from "../services/workoutTemplateDetail.service";
 
-// ฟังก์ชัน: จัดการ Error ของ Workout Template Detail
-
-
 // ฟังก์ชัน: สร้างรายละเอียดตารางฝึก
 export const createWorkoutTemplateDetailController = async (req: Request, res: Response) => {
   try {
