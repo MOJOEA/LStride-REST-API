@@ -15,7 +15,7 @@ export const createCommentController = async (req: Request, res: Response) => {
     if (!validateContent(content)) return res.status(400).json({ message: "Content is required" });
 
     const comment = await createComment(userId, postId as string, content);
-    return res.status(201).json(comment);
+    return res.status(201).json({ data: comment });
   } catch (error) {
     return handleCommentError(res, error);
   }
@@ -27,7 +27,7 @@ export const getCommentsController = async (req: Request, res: Response) => {
     const { postId } = req.params;
     const comments = await getCommentsByPost(postId as string);
 
-    return res.status(200).json(comments);
+    return res.status(200).json({ data: comments });
   } catch (error) {
     return res.status(500).json({ message: "Internal server error" });
   }
@@ -43,7 +43,7 @@ export const updateCommentController = async (req: Request, res: Response) => {
     if (!validateContent(content)) return res.status(400).json({ message: "Content is required" });
 
     const comment = await updateComment(userId, commentId as string, content);
-    return res.status(200).json(comment);
+    return res.status(200).json({ data: comment });
   } catch (error) {
     return handleCommentError(res, error, "edit");
   }

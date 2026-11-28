@@ -14,7 +14,6 @@ export const getNotificationsController = async (req: Request, res: Response) =>
     const notifications = await getNotifications(uid, limit, start);
 
     return res.status(200).json({
-      success: true,
       data: notifications,
     });
   } catch (error) {

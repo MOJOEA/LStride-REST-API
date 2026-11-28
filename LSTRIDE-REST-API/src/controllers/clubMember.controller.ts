@@ -26,7 +26,7 @@ export const joinClubController = async (req: Request, res: Response) => {
       ]);
     }
 
-    return res.status(201).json({ message: "Joined club successfully", data: member });
+    return res.status(201).json({ data: member });
   } catch (error: any) {
     return handleClubMemberError(res, error, "joinClubController");
   }
@@ -108,7 +108,7 @@ export const getClubMemberHistoryController = async (req: Request, res: Response
       clubId, userId, limit, start
     );
 
-    return res.status(200).json({ data: history, limit, start });
+    return res.status(200).json({ data: { history, limit, start } });
   } catch (error: any) {
     return handleClubMemberError(res, error, "getClubMemberHistoryController");
   }
@@ -124,7 +124,7 @@ export const inviteMemberController = async (req: Request, res: Response) => {
     if (!userId) return res.status(400).json({ message: "userId is required" });
     const notification = await inviteMember(clubId as string, inviterId, userId);
 
-    return res.status(201).json({ message: "Club invitation sent successfully", data: notification });
+    return res.status(201).json({ data: notification });
   } catch (error: any) {
     return handleClubMemberError(res, error, "inviteMemberController");
   }

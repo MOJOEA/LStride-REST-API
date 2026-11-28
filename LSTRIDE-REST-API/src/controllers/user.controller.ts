@@ -1,33 +1,17 @@
 
 import { Request, Response } from "express";
+import { handleUserError } from "../Error/user.controller.error";
 import { UserStatus } from "@prisma/client";
 import { updateProfile, getMe, getUsers, getUserById } from "../services/user.service";
 
 // ฟังก์ชัน: จัดการ Error ของ User
-const handleUserError = (res: Response, error: unknown, action: string) => {
-  if (error instanceof Error) {
-    if (error.message === "INVALID_PASSWORD") {
-      return res.status(401).json({ message: "Current password is incorrect" });
-    }
 
-    if (error.message === "USER_NOT_FOUND") {
-      return res.status(404).json({ message: "User not found" });
-    }
-  }
-
-  console.error(`Error in ${action}:`, error);
-  return res.status(500).json({
-    message: action === "updateProfileController"
-      ? "Failed to update profile"
-      : "Internal server error"
-  });
-};
 
 // ฟังก์ชัน: ดึงข้อมูลผู้ใช้ปัจจุบัน
 export const getMeController = async (req: Request, res: Response) => {
   try {
     const user = await getMe(req.user!.id);
-    return res.status(200).json({ success: true, data: user, });
+    return res.status(200).json({ data: user, });
   } catch (error) {
     return handleUserError(res, error, "getMeController");
   }
@@ -50,7 +34,7 @@ export const getUsersController = async (req: Request, res: Response) => {
     // @ts-ignore
     const users = await getUsers({ limit, start, name, email, status: status as UserStatus | undefined, });
 
-    return res.status(200).json({ success: true, data: users, });
+    return res.status(200).json({ data: users, });
   } catch (error) {
     return handleUserError(res, error, "getUsersController");
   }
@@ -61,7 +45,7 @@ export const getUserByIdController = async (req: Request, res: Response) => {
   try {
     const { uid } = req.params;
     const user = await getUserById(uid as string);
-    return res.status(200).json({ success: true, data: user, });
+    return res.status(200).json({ data: user, });
   } catch (error) {
     return handleUserError(res, error, "getUserByIdController");
   }
@@ -87,7 +71,7 @@ export const updateProfileController = async (req: Request, res: Response) => {
       : undefined;
 
     const user = await updateProfile( tokenUid, { name, gender, bio }, currentPassword, newPassword, profileImage );
-    return res.status(200).json({ message: "Profile updated successfully", user,});
+    return res.status(200).json({ data: user });
   } catch (error) {
     return handleUserError(res, error, "updateProfileController");
   }

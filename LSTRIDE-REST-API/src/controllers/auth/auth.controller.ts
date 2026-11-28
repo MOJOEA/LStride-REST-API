@@ -12,10 +12,9 @@ export const registerController = async (req: Request, res: Response) => {
     const data = registerSchema.parse(req.body);
     const result = await register(data.name, data.gender, data.email, data.password);
 
-    return res.status(201).json({ success: true, data: result });
+    return res.status(201).json({ data: result });
   } catch (error: any) {
     return res.status(error.message === "EMAIL_ALREADY_EXISTS" ? 409 : 400).json({
-      success: false,
       message: error.message === "EMAIL_ALREADY_EXISTS" ? "Email already exists" : error.message,
     });
   }
@@ -31,7 +30,7 @@ export const loginController = async (req: Request, res: Response) => {
       createFirebaseCustomToken(result),
       data.fcmtoken ? handleUserLogin(data.fcmtoken, result.id).catch((err) => console.error("[FCM Login Error]:", err)) : Promise.resolve()
     ]);
-    return res.status(200).json({ success: true, data: { ...result, customtoken: customToken }});
+    return res.status(200).json({ data: { ...result, customtoken: customToken }});
   } catch (error: any) {
     const errors: Record<string, { status: number; message: string }> = {
       INVALID_CREDENTIALS: { status: 401, message: "Invalid email or password" },
@@ -40,7 +39,7 @@ export const loginController = async (req: Request, res: Response) => {
     };
 
     const response = errors[error.message] ?? { status: 400, message: error.message };
-    return res.status(response.status).json({ success: false, message: response.message });
+    return res.status(response.status).json({ message: response.message });
   }
 };
 
@@ -54,7 +53,7 @@ export const googleLoginController = async (req: Request, res: Response) => {
       createFirebaseCustomToken(result),
       data.fcmtoken ? handleUserLogin(data.fcmtoken, result.id).catch((err) => console.error("[FCM Login Error]:", err)) : Promise.resolve()
     ]);
-    return res.status(200).json({ success: true, data: result });
+    return res.status(200).json({ data: result });
   } catch (error: any) {
     const errors: Record<string, { status: number; message: string }> = {
       INVALID_GOOGLE_TOKEN: { status: 401, message: "Invalid Google account" },
@@ -68,7 +67,7 @@ export const googleLoginController = async (req: Request, res: Response) => {
     };
 
     const response = errors[error.message] ?? { status: 400, message: error.message };
-    return res.status(response.status).json({ success: false, message: response.message });
+    return res.status(response.status).json({ message: response.message });
   }
 };
 
@@ -84,9 +83,9 @@ export const logoutController = async (req: Request, res: Response) => {
       });
     }
 
-    return res.status(200).json({ success: true, message: "Logged out successfully" });
+    return res.status(200).json({ message: "Logged out successfully" });
   } catch (error: any) {
     console.error("[Logout Controller Error]:", error);
-    return res.status(500).json({ success: false, message: "Failed to logout" });
+    return res.status(500).json({ message: "Failed to logout" });
   }
 };

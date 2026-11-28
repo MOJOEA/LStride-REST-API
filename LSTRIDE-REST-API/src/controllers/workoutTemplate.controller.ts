@@ -1,19 +1,13 @@
 
 import { Request, Response } from "express";
+import { handleControllerError } from "../Error/workoutTemplate.controller.error";
 import { Visibility } from "@prisma/client";
 
 import { getPublicWorkoutTemplates, getMyWorkoutTemplates, getFollowingWorkoutTemplates, getWorkoutTemplateById } from "../services/workoutTemplate.service";
 import { createWorkoutTemplate, updateWorkoutTemplate, deleteWorkoutTemplate,} from "../services/workoutTemplate.service";
 
 // ฟังก์ชัน: จัดการ Error ของ Workout Template
-const handleControllerError = (res: Response, error: unknown, defaultMessage: string) => {
-  console.error(error);
-  const errorMessage = error instanceof Error ? error.message : "";
-  if (errorMessage === "TEMPLATE_NOT_FOUND") { return res.status(404).json({ message: "Workout template not found" });}
-  if (errorMessage === "FORBIDDEN") { const message = defaultMessage.includes("get") ? "You do not have permission to view this template" : "You are not the creator of this template"; return res.status(403).json({ message });}
 
-  return res.status(500).json({ message: defaultMessage });
-};
 
 // ฟังก์ชัน: สร้าง Response Error
 const sendError = (res: Response, statusCode: number, message: string) => {
@@ -133,5 +127,5 @@ export const getFollowingWorkoutTemplatesController = async (req: Request, res: 
 //-----------------------------------------------------------------------------------------------------
 // ฟังก์ชัน: ส่ง Response สำเร็จ
 const sendSuccess = (res: Response, data: unknown, statusCode = 200) => {
-  return res.status(statusCode).json(data);
+  return res.status(statusCode).json({ data });
 };
