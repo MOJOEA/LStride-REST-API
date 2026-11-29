@@ -12,9 +12,7 @@ export const getReportsController = async (req: Request, res: Response) => {
 
     const reports = await getReports(limit, start);
 
-    return res.status(200).json({
-      data: reports,
-    });
+    return res.status(200).json({ data: reports,});
   } catch (error) {
     return handleReportError(res, error, "getReportsController");
   }
@@ -34,9 +32,7 @@ export const createReportController = async (req: Request, res: Response) => {
 
     const report = await createReport(req.user.id, pid as string, reason.trim());
 
-    return res.status(201).json({
-      data: report,
-    });
+    return res.status(201).json({ data: report,});
   } catch (error) {
     return handleReportError(res, error, "createReportController");
   }

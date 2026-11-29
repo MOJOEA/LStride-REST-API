@@ -1,20 +1,10 @@
 
-import { UserStatus, Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma";
 import { hashPassword, comparePassword } from "../utils/password";
+import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
+import { updatedUserProfileSelect, userPasswordSelect, userProfileSelect as userSelect, type UpdateProfileData, type UserListOptions, type UserProfilePayload } from "../model/user.model";
 
-const userSelect = {
-  id: true, name: true, gender: true, email: true, bio: true, profileImage: true,
-  _count: {
-    select: { following: true, followers: true, },
-  },
-} satisfies Prisma.UserSelect;
-
-type UserPayload = Prisma.UserGetPayload<{
-  select: typeof userSelect;
-}>;
-
-const formatUser = (user: UserPayload) => ({
+const formatUser = (user: UserProfilePayload) => ({
   id: user.id,
   name: user.name,
   gender: user.gender,
@@ -40,14 +30,14 @@ export const getMe = async (userId: string) => {
 // ฟังก์ชัน: แก้ไขโปรไฟล์ผู้ใช้
 export const updateProfile = async (
   userId: string,
-  data: { name?: string; gender?: string; bio?: string },
+  data: UpdateProfileData,
   currentPassword: string,
   newPassword?: string,
   profileImage?: string
 ) => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true, password: true },
+    select: userPasswordSelect,
   });
 
   if (!user) {
@@ -70,24 +60,13 @@ export const updateProfile = async (
 
   return prisma.user.update({
     where: { id: userId },
-    data: {
-      ...data,
-      ...(profileImage && { profileImage }),
-      ...(hashedPassword && { password: hashedPassword }),
-    },
-    select: { id: true, name: true, email: true, gender: true, bio: true, profileImage: true,
-    },
+    data: omitNoUpdateValues({ ...data, profileImage, password: hashedPassword }),
+    select: updatedUserProfileSelect,
   });
 };
 
 // ฟังก์ชัน: ดึงรายการผู้ใช้ทั้งหมด
-export const getUsers = async (options: {
-  limit: number;
-  start: number;
-  name?: string;
-  email?: string;
-  status?: UserStatus;
-}) => {
+export const getUsers = async (options: UserListOptions) => {
   const { limit, start, name, email, status } = options;
 
   const users = await prisma.user.findMany({

@@ -1,6 +1,25 @@
 
 import { prisma } from "../lib/prisma";
 
+// SelectModel
+// Authentication reads complete user rows for password and token handling.
+
+// datatypeModel
+export type CreateAuthUserData = {
+  name: string;
+  gender?: string;
+  email: string;
+  password?: string;
+  googleId?: string;
+  profileImage?: string | null;
+};
+
+// RequiredModel
+export type RequiredAuthUserFields = {
+  name: string;
+  email: string;
+};
+
 // ฟังก์ชัน: ค้นหาผู้ใช้ด้วยอีเมล
 export const findUserByEmail = async (email: string) => {
   return prisma.user.findUnique({ where: { email } });
@@ -12,13 +31,6 @@ export const findUserByGoogleId = async (googleId: string) => {
 };
 
 // ฟังก์ชัน: สร้างผู้ใช้ใหม่
-export const createUser = async (data: {
-  name: string;
-  gender?: string;
-  email: string;
-  password?: string;
-  googleId?: string;
-  profileImage?: string | null;
-}) => {
+export const createUser = async (data: CreateAuthUserData) => {
   return prisma.user.create({ data });
 };

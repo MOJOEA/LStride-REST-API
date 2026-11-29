@@ -1,34 +1,5 @@
-import { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma";
-
-const creatorSelect = {
-  id: true,
-  name: true,
-  email: true,
-  profileImage: true,
-} satisfies Prisma.UserSelect;
-
-const templateSelect = {
-  id: true,
-  name: true,
-  description: true,
-  visibility: true,
-  createdAt: true,
-  updatedAt: true,
-  creator: { select: creatorSelect },
-  _count: {
-    select: { details: true },
-  },
-  details: {
-    take: 1,
-    orderBy: { id: "asc" },
-    select: {
-      exercise: {
-        select: { images: true },
-      },
-    },
-  },
-} satisfies Prisma.WorkoutTemplateSelect;
+import { savedTemplateIdSelect, savedTemplateListSelect } from "../model/savedtemplate.model";
 
 // ฟังก์ชัน: จัดรูปแบบข้อมูล Template ที่บันทึกไว้
 const formatSavedTemplate = (savedTemplate: any) => {
@@ -55,10 +26,7 @@ export const getSavedTemplates = async ( userId: string, limit: number, start: n
     orderBy: { createdAt: "desc" },
     take: limit,
     skip: start,
-    select: {
-      id: true, templateId: true,
-      template: { select: templateSelect },
-    },
+    select: savedTemplateListSelect,
   });
   return savedTemplates.map(formatSavedTemplate);
 };
@@ -67,7 +35,7 @@ export const getSavedTemplates = async ( userId: string, limit: number, start: n
 export const saveTemplate = async (userId: string, templateId: string) => {
   const template = await prisma.workoutTemplate.findUnique({
     where: { id: templateId },
-    select: { id: true },
+    select: savedTemplateIdSelect,
   });
   if (!template) throw new Error("TEMPLATE_NOT_FOUND");
 
@@ -87,7 +55,7 @@ export const saveTemplate = async (userId: string, templateId: string) => {
 export const unsaveTemplate = async ( userId: string, savedTemplateId: string) => {
   const savedTemplate = await prisma.savedTemplate.findFirst({
     where: { id: savedTemplateId, userId },
-    select: { id: true },
+    select: savedTemplateIdSelect,
   });
   if (!savedTemplate) throw new Error("SAVED_TEMPLATE_NOT_FOUND");
 

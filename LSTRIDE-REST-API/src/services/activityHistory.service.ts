@@ -1,12 +1,6 @@
 
 import { prisma } from "../lib/prisma";
-
-type CreateActivityHistoryData = {
-  exerciseId: string;
-  sets: number;
-  reps: number;
-  weight?: number | null;
-};
+import type { CreateActivityHistoryData } from "../model/activityHistory.model";
 
 export const createActivityHistories = async (
   userId: string,

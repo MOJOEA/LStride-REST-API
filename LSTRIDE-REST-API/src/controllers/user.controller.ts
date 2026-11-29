@@ -55,12 +55,7 @@ export const getUserByIdController = async (req: Request, res: Response) => {
 export const updateProfileController = async (req: Request, res: Response) => {
   try {
     const tokenUid = req.user!.id;
-    const { uid } = req.params;
     const { currentPassword, newPassword, name, gender, bio } = req.body;
-
-    if (!uid || uid !== tokenUid) {
-      return res.status(403).json({ message: "Unauthorized user" });
-    }
 
     if (!currentPassword) {
       return res.status(400).json({ message: "Current password is required" });
