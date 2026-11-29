@@ -2,6 +2,7 @@
 import { Request, Response } from "express";
 import { getBodyProgress, createBodyProgress, updateBodyProgress, deleteBodyProgress } from "../services/bodyProgress.service";
 import { handleBodyProgressError } from "../Error/bodyProgress.error";
+import { optionalNumber } from "../utils/omitNoUpdateValues";
 
 // ฟังก์ชัน: ดึงข้อมูล BodyProgress ตามเดือน
 export const getBodyProgressController = async (req: Request, res: Response) => {
@@ -62,8 +63,8 @@ export const updateBodyProgressController = async (req: Request, res: Response) 
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
     const data = await updateBodyProgress(userId, bid as string, {
-      weight: weight !== undefined && weight !== "" ? Number(weight) : undefined,
-      height: height !== undefined && height !== "" ? Number(height) : undefined,
+      weight: optionalNumber(weight),
+      height: optionalNumber(height),
       photo,
       recordedAt
     });

@@ -1,14 +1,7 @@
 
 import { prisma } from "../lib/prisma";
-
-interface ExerciseQuery {
-  name?: string;
-  equipment?: string;
-  level?: string;
-  category?: string;
-  muscle?: string;
-  limit?: number;
-}
+import type { CreateExerciseData, ExerciseQuery, UpdateExerciseData } from "../model/exercise.model";
+import { exerciseSummarySelect } from "../model/exercise.model";
 
 // ฟังก์ชัน: ค้นหารายการท่าออกกำลังกาย
 export const getExercises = async ({ name, equipment, level, category, muscle, limit = 50 }: ExerciseQuery) => {
@@ -27,15 +20,7 @@ export const getExercises = async ({ name, equipment, level, category, muscle, l
         ],
       }),
     },
-    select: {
-      id: true,
-      name: true,
-      // @ts-ignore
-      primaryMuscles: true,
-      level: true,
-      category: true,
-      images: true,
-    },
+    select: exerciseSummarySelect,
     take: Math.min(limit, 100),
     orderBy: { name: "asc" },
   });
@@ -47,34 +32,12 @@ export const getExerciseById = async (id: string) => {
 };
 
 // ฟังก์ชัน: สร้าง Exercise
-export const createExercise = async (data: {
-  name: string;
-  force?: string | null;
-  level: string;
-  mechanic?: string | null;
-  equipment?: string | null;
-  primaryMuscles: string[];
-  secondaryMuscles: string[];
-  instructions: string[];
-  category: string;
-  images: string[];
-}) => {
+export const createExercise = async (data: CreateExerciseData) => {
   return prisma.exercise.create({ data });
 };
 
 // ฟังก์ชัน: แก้ไข Exercise
-export const updateExercise = async (eid: string, data: {
-  name?: string;
-  force?: string | null;
-  level?: string;
-  mechanic?: string | null;
-  equipment?: string | null;
-  primaryMuscles?: string[];
-  secondaryMuscles?: string[];
-  instructions?: string[];
-  category?: string;
-  images?: string[];
-}) => {
+export const updateExercise = async (eid: string, data: UpdateExerciseData) => {
   const exercise = await prisma.exercise.findUnique({ where: { id: eid } });
   if (!exercise) throw new Error("EXERCISE_NOT_FOUND");
 

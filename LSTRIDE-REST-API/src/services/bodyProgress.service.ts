@@ -1,7 +1,8 @@
 
 import { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma";
-import {bodyProgressSelect, datatype } from "../model/bodyProgress.model"
+import { bodyProgressSelect, type BodyProgressData } from "../model/bodyProgress.model"
+import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
 
 // ฟังก์ชัน: ตรวจสอบและแปลงเดือน
 const getMonthRange = (date: string) => {
@@ -42,7 +43,7 @@ export const getBodyProgress = async (userId: string, date: string) => {
 };
 
 // ฟังก์ชัน: สร้างข้อมูล BodyProgress ตามเดือน
-export const createBodyProgress = async ( userId: string, date: string, data: datatype ) => {
+export const createBodyProgress = async ( userId: string, date: string, data: BodyProgressData ) => {
   const { start } = getMonthRange(date);
   const recordedAt = data.recordedAt !== undefined ? new Date(data.recordedAt) : start;
 
@@ -54,23 +55,22 @@ export const createBodyProgress = async ( userId: string, date: string, data: da
       ...(data.weight !== undefined && { weight: data.weight }),
       ...(data.height !== undefined && { height: data.height }),
       ...(data.photo !== undefined && { photo: data.photo }),
-      recordedAt
+      recordedAt,
     },
     select: bodyProgressSelect
   });
 };
 
 // ฟังก์ชัน: แก้ไขข้อมูล BodyProgress
-export const updateBodyProgress = async ( userId: string, bid: string, data: datatype) => {
+export const updateBodyProgress = async ( userId: string, bid: string, data: BodyProgressData) => {
   const progress = await prisma.bodyProgress.findFirst({
     where: { id: bid, userId }
   });
 
   if (!progress) throw new Error("BODY_PROGRESS_NOT_FOUND");
 
-  if (data.recordedAt !== undefined) {
-    const recordedAt = new Date(data.recordedAt);
-
+  const recordedAt = data.recordedAt?.trim() ? new Date(data.recordedAt) : undefined;
+  if (recordedAt !== undefined) {
     if (isNaN(recordedAt.getTime())) throw new Error("INVALID_RECORDED_AT");
 
     const date = `${recordedAt.getUTCFullYear()}-${String(recordedAt.getUTCMonth() + 1).padStart(2, "0")}`;
@@ -79,14 +79,12 @@ export const updateBodyProgress = async ( userId: string, bid: string, data: dat
 
   return prisma.bodyProgress.update({
     where: { id: bid },
-    data: {
-      ...(data.weight !== undefined && { weight: data.weight }),
-      ...(data.height !== undefined && { height: data.height }),
-      ...(data.photo !== undefined && { photo: data.photo }),
-      ...(data.recordedAt !== undefined && {
-        recordedAt: new Date(data.recordedAt)
-      })
-    },
+    data: omitNoUpdateValues({
+      weight: data.weight,
+      height: data.height,
+      photo: data.photo,
+      recordedAt,
+    }),
     select: bodyProgressSelect
   });
 };

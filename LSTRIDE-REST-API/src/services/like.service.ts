@@ -1,7 +1,8 @@
 import { prisma } from "../lib/prisma";
+import type { CreateLikeArgs } from "../model/like.model";
 
 // ฟังก์ชัน: กดถูกใจโพสต์
-export const likePost = async (userId: string, postId: string) => {
+export const likePost = async (...[userId, postId]: CreateLikeArgs) => {
   const post = await prisma.post.findUnique({ where: { id: postId } });
   if (!post) throw new Error("POST_NOT_FOUND");
 

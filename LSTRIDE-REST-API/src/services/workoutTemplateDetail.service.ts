@@ -1,32 +1,7 @@
 
-import { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma";
-
-interface CreateDetailInput {
-  exerciseId: string;
-  sets: number;
-  reps: number;
-  weight?: number;
-}
-
-interface UpdateDetailInput {
-  sets?: number;
-  reps?: number;
-  weight?: number | null;
-}
-
-const exerciseSelect = {
-  id: true,
-  name: true,
-  level: true,
-  category: true,
-  primaryMuscles: true,
-  images: true,
-} satisfies Prisma.ExerciseSelect;
-
-const detailInclude = {
-  exercise: { select: exerciseSelect },
-} satisfies Prisma.WorkoutTemplateDetailInclude;
+import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
+import { workoutTemplateDetailInclude as detailInclude, type CreateWorkoutTemplateDetailData, type UpdateWorkoutTemplateDetailData } from "../model/workoutTemplateDetail.model";
 
 // ฟังก์ชัน: จัดรูปแบบข้อมูลรายละเอียดตารางฝึก
 const formatDetail = (detail: any) => {
@@ -47,7 +22,7 @@ const verifyDetail = async (detailId: string) => {
 // ฟังก์ชัน: เพิ่มท่าออกกำลังกายเข้าในตารางฝึก
 export const createWorkoutTemplateDetail = async (
   templateId: string,
-  data: CreateDetailInput
+  data: CreateWorkoutTemplateDetailData
 ) => {
   const [template, exercise, existingDetail] = await Promise.all([
     prisma.workoutTemplate.findUnique({ where: { id: templateId } }),
@@ -73,17 +48,13 @@ export const createWorkoutTemplateDetail = async (
 // ฟังก์ชัน: แก้ไขรายละเอียดตารางฝึก
 export const updateWorkoutTemplateDetail = async (
   detailId: string,
-  data: UpdateDetailInput
+  data: UpdateWorkoutTemplateDetailData
 ) => {
   await verifyDetail(detailId);
 
   const detail = await prisma.workoutTemplateDetail.update({
     where: { id: detailId },
-    data: {
-      ...(data.sets !== undefined && { sets: data.sets }),
-      ...(data.reps !== undefined && { reps: data.reps }),
-      ...(data.weight !== undefined && { weight: data.weight }),
-    },
+    data: omitNoUpdateValues(data),
     include: detailInclude,
   });
 

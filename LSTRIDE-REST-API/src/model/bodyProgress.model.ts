@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 
+// SelectModel
 export const bodyProgressSelect = {
   id: true,
   userId: true,
@@ -9,9 +10,16 @@ export const bodyProgressSelect = {
   recordedAt: true,
 } satisfies Prisma.BodyProgressSelect;
 
-export type datatype = {
+// datatypeModel
+export type BodyProgressData = {
   weight?: number;
   height?: number;
   photo?: string;
   recordedAt?: string;
+};
+
+// RequiredModel
+export type RequiredBodyProgressFields = {
+  userId: string;
+  recordedAt: Date;
 };

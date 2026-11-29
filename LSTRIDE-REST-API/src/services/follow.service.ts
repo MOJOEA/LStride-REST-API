@@ -1,27 +1,8 @@
 
-import { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma";
+import { followerSelect, followingSelect, followUserSelect as creatorSelect, type FollowUserPayload } from "../model/follow.model";
 
-const creatorSelect = {
-  id: true,
-  name: true,
-  email: true,
-  profileImage: true,
-  gender: true,
-  bio: true,
-  _count: {
-    select: {
-      following: true,
-      followers: true,
-    },
-  },
-} satisfies Prisma.UserSelect;
-
-type CreatorPayload = Prisma.UserGetPayload<{
-  select: typeof creatorSelect;
-}>;
-
-const formatUser = (user: CreatorPayload) => ({
+const formatUser = (user: FollowUserPayload) => ({
   id: user.id,
   name: user.name,
   gender: user.gender,
@@ -68,7 +49,7 @@ export const unfollowUser = async (followerId: string, followingId: string) => {
 export const getFollowers = async (uid: string, limit: number, start: number) => {
   const follows = await prisma.follow.findMany({
     where: { followingId: uid },
-    select: { follower: { select: creatorSelect,},},
+    select: followerSelect,
     orderBy: { createdAt: "desc" },
     take: limit,
     skip: start,
@@ -81,7 +62,7 @@ export const getFollowers = async (uid: string, limit: number, start: number) =>
 export const getFollowing = async (uid: string, limit: number, start: number) => {
   const follows = await prisma.follow.findMany({
     where: { followerId: uid },
-    select: { following: { select: creatorSelect,},},
+    select: followingSelect,
     orderBy: { createdAt: "desc" },
     take: limit,
     skip: start,

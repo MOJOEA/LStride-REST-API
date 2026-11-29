@@ -2,6 +2,7 @@
 import { Request, Response } from "express";
 import { handleExerciseError } from "../Error/exercise.controller.error";
 import { getExercises, getExerciseById, createExercise, updateExercise, deleteExercise } from "../services/exercise.service";
+import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
 
 // ฟังก์ชัน: ดึงรายการ Exercise
 export const getExercisesController = async (req: Request, res: Response) => {
@@ -70,18 +71,18 @@ export const updateExerciseController = async (req: Request, res: Response) => {
       return res.status(400).json({ message: "Exercise ID is required" });
     }
 
-    const data = {
-      ...(name !== undefined && { name }),
-      ...(force !== undefined && { force }),
-      ...(level !== undefined && { level }),
-      ...(mechanic !== undefined && { mechanic }),
-      ...(equipment !== undefined && { equipment }),
-      ...(primaryMuscles !== undefined && { primaryMuscles }),
-      ...(secondaryMuscles !== undefined && { secondaryMuscles }),
-      ...(instructions !== undefined && { instructions }),
-      ...(category !== undefined && { category }),
-      ...(images !== undefined && { images }),
-    };
+    const data = omitNoUpdateValues({
+      name,
+      force,
+      level,
+      mechanic,
+      equipment,
+      primaryMuscles,
+      secondaryMuscles,
+      instructions,
+      category,
+      images,
+    });
 
     if (Object.keys(data).length === 0) {
       return res.status(400).json({ message: "No data provided for update" });

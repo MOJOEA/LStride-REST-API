@@ -32,6 +32,3 @@ export const unlikePostController = async (req: Request, res: Response) => {
     return handleLikeError(res, error, "unlike");
   }
 };
-
-//----------------------------------------------------------------------------------------------
-// ฟังก์ชัน: จัดการ Error ของ Like

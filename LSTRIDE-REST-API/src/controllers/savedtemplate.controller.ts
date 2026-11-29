@@ -46,6 +46,3 @@ export const unsaveTemplateController = async ( req: Request, res: Response ) =>
     return handleSavedTemplateError(res, error, "unsaveTemplateController");
   }
 };
-
-//-----------------------------------------------------------------------------------------------------------
-// ฟังก์ชัน: จัดการ Error ของ SavedTemplate

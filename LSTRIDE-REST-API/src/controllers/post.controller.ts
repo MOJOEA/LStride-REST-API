@@ -25,7 +25,6 @@ export const createPostController = async (req: Request, res: Response) => {
       images,
       clubId: clubId || undefined,
       workoutTemplateId: workoutTemplateId || undefined,
-      activityHistoryId: activityHistoryId || undefined,
     });
 
     return res.status(201).json({ data: post });
