@@ -15,7 +15,6 @@ export const workoutTemplateSelect = {
 export const workoutTemplateListSelect = {
   ...workoutTemplateSelect,
   details: {
-    select: { exercise: { select: { images: true } } },
     orderBy: { id: "asc" },
   },
 } satisfies Prisma.WorkoutTemplateSelect;

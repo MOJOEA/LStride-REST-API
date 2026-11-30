@@ -10,7 +10,6 @@ const addTemplateInfo = (template: any) => {
   return {
     ...data,
     exerciseCount: details.length,
-    firstExerciseImage: details[0]?.exercise.images[0] ?? null,
   };
 };
 
@@ -55,7 +54,6 @@ export const getWorkoutTemplateById = async (templateId: string) => {
     template: {
       ...template,
       exerciseCount: exercise.length,
-      firstExerciseImage: exercise[0]?.exercise.images[0] ?? null,
     },
     exercise: exercise.map(({ exercise: data, ...detail }) => ({
       ...detail,

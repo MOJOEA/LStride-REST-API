@@ -14,7 +14,6 @@ const formatSavedTemplate = (savedTemplate: any) => {
     updatedAt: template.updatedAt,
     creator: template.creator,
     exerciseCount: template._count.details,
-    firstExerciseImage: template.details[0]?.exercise.images?.[0] ?? null,
   };
 };
 
