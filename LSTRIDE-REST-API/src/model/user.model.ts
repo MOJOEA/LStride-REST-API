@@ -54,9 +54,3 @@ export type UpdateProfileData = {
   bio?: string;
 };
 
-// RequiredModel
-export type RequiredUserFields = {
-  name: string;
-  email: string;
-};
-

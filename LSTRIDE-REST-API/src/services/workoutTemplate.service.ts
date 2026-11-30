@@ -102,7 +102,7 @@ export const getWorkoutTemplatesForUser = async ( userId: string, limit: number,
   if (filter === "following") {
     const follows = await prisma.follow.findMany({
       where: { followerId: userId },
-      select: followingIdsSelect,
+      select: { followingId: true },
     });
     const followingIds = follows.map((follow) => follow.followingId);
 

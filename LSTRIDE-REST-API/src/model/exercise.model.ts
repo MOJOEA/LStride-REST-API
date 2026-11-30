@@ -40,8 +40,3 @@ export type UpdateExerciseData = {
   category?: string;
   images?: string[];
 };
-// RequiredModel
-export type RequiredExerciseFields = Pick<
-  CreateExerciseData,
-  "name" | "level" | "primaryMuscles" | "secondaryMuscles" | "instructions" | "category" | "images"
->;

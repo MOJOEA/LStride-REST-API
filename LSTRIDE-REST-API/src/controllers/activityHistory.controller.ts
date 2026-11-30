@@ -45,7 +45,7 @@ export const createActivityHistoryController = async ( req: Request, res: Respon
       });
     }
 
-    const result = await createActivityHistories(userId, activities);
+    await createActivityHistories(userId, activities);
 
     return res.status(201).json({
       message: "Activity histories created successfully",

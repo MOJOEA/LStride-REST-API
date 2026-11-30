@@ -4,7 +4,7 @@ import { joinClub, leaveClub, kickMember, getClubMemberHistory, inviteMember } f
 import { getClubChatId } from "../services/chatroom.service";
 import { deleteChatMember, createChatMember } from "../services/chatmember.service";
 import { deleteFirestoreChatroom, addFirestoreChatroomMember, removeFirestoreChatroomMember } from "../utils/firebase/managefirestore";
-import { handleRemoveAllFromChatroom, handleLeaveChatroom, handleJoinChatroom } from "../utils/firebase/subscribeFromTopic";
+import { handleLeaveChatroom, handleJoinChatroom } from "../utils/firebase/subscribeFromTopic";
 import { handleClubMemberError } from "../Error/clubMember.error";
 
 // สมัครเข้าร่วมคลับ

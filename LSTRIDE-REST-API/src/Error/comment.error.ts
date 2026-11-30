@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import { Response } from "express";
 
 // ฟังก์ชัน: จัดการ Error ของ Comment
 export const handleCommentError = (res: Response, error: unknown, action?: string) => {

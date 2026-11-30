@@ -43,5 +43,3 @@ export type UpdateClubData = {
   profileImage?: string | null;
   bannerImage?: string | null;
 };
-// RequiredModel
-export type RequiredClubFields = { name: string };

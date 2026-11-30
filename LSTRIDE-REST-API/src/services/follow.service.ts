@@ -1,6 +1,6 @@
 
 import { prisma } from "../lib/prisma";
-import { followerSelect, followingSelect, followUserSelect as creatorSelect, type FollowUserPayload } from "../model/follow.model";
+import { followerSelect, followingSelect, type FollowUserPayload } from "../model/follow.model";
 
 // ฟังก์ชัน: ติดตามผู้ใช้
 export const followUser = async (followerId: string, followingId: string) => {

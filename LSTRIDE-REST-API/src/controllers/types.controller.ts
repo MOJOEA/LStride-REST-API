@@ -11,7 +11,7 @@ import {
   ChatType,
 } from "@prisma/client";
 
-export const getTypesController = async ( req: Request, res: Response ) => {
+export const getTypesController = async ( _req: Request, res: Response ) => {
   try {
     res.status(200).json({
       data: {

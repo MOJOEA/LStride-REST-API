@@ -14,9 +14,3 @@ export const savedTemplateListSelect = {
   template: { select: savedWorkoutTemplateSelect },
 } satisfies Prisma.SavedTemplateSelect;
 
-// datatypeModel
-export type SavedTemplateArgs = [userId: string, templateId: string];
-
-// RequiredModel
-export type RequiredSaveTemplateFields = { userId: string; templateId: string };
-

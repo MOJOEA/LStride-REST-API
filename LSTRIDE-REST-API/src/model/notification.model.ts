@@ -9,7 +9,3 @@ export const notificationClubSelect = {
 export const notificationListInclude = {
   club: { select: notificationClubSelect },
 } satisfies Prisma.NotificationInclude;
-// datatypeModel
-export type NotificationListOptions = { uid: string; limit: number; start: number };
-// RequiredModel
-export type RequiredNotificationFields = { userId: string; type: string };
