@@ -17,6 +17,18 @@ export const userProfileSelect = {
   profileImage: true,
   _count: { select: { following: true, followers: true } },
 } satisfies Prisma.UserSelect;
+
+export const formatUser = (user: UserProfilePayload) => ({
+  id: user.id,
+  name: user.name,
+  gender: user.gender,
+  email: user.email,
+  bio: user.bio,
+  profileImage: user.profileImage,
+  followingCount: user._count.following,
+  followerCount: user._count.followers,
+});
+
 export type UserProfilePayload = Prisma.UserGetPayload<{ select: typeof userProfileSelect }>;
 export const userPasswordSelect = { id: true, password: true } satisfies Prisma.UserSelect;
 export const updatedUserProfileSelect = {

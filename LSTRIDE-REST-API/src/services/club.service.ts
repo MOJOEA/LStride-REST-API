@@ -1,7 +1,7 @@
 import { prisma } from "../lib/prisma";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
 import type { CreateClubData, UpdateClubData } from "../model/club.model";
-import { clubMemberIdSelect, clubOwnerSelect, clubSummarySelect } from "../model/club.model";
+import { clubSelect, clubMemberIdSelect, clubOwnerSelect, clubSummarySelect } from "../model/club.model";
 
 // ฟังก์ชัน: ตรวจสอบเจ้าของคลับ
 const checkClubOwner = async (clubId: string, userId: string) => {
@@ -56,7 +56,7 @@ export const getClubs = async (limit: number, start: number, name?: string) => {
 export const getClubById = async (clubId: string, userId: string) => {
   const club = await prisma.club.findUnique({
     where: { id: clubId },
-    select: clubSummarySelect,
+    select: clubSelect,
   });
 
   if (!club) throw new Error("Club not found");
@@ -67,7 +67,8 @@ export const getClubById = async (clubId: string, userId: string) => {
     select: clubMemberIdSelect,
   });
 
-  if (isOwner || !!member) return club;
+  const memberthis = isOwner ? null : !!member;
+  if (isOwner || !!member) return { ...club, memberthis };
   const { activities, ...clubWithoutActivities } = club;
-  return clubWithoutActivities;
+  return { ...clubWithoutActivities, memberthis };
 };

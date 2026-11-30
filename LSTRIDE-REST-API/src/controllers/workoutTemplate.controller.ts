@@ -3,10 +3,8 @@ import { Request, Response } from "express";
 import { handleControllerError } from "../Error/workoutTemplate.controller.error";
 import { Visibility } from "@prisma/client";
 
-import { getPublicWorkoutTemplates, getMyWorkoutTemplates, getFollowingWorkoutTemplates, getWorkoutTemplateById } from "../services/workoutTemplate.service";
+import { getWorkoutTemplatesForUser, getWorkoutTemplateById } from "../services/workoutTemplate.service";
 import { createWorkoutTemplate, updateWorkoutTemplate, deleteWorkoutTemplate,} from "../services/workoutTemplate.service";
-
-// ฟังก์ชัน: จัดการ Error ของ Workout Template
 
 
 // ฟังก์ชัน: ตรวจสอบ Visibility
@@ -80,41 +78,22 @@ export const deleteWorkoutTemplateController = async (req: Request, res: Respons
   }
 };
 
-// ฟังก์ชัน: ดึง Public Workout Templates
-export const getPublicWorkoutTemplatesController = async (req: Request, res: Response) => {
+// ฟังก์ชัน: ดึง Workout Templates ตามตัวกรอง
+export const getWorkoutTemplatesController = async (req: Request, res: Response) => {
   try {
     const userId = req.user!.id;
     const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
-    const templates = await getPublicWorkoutTemplates(userId, limit);
+    const me = req.query.me === "true";
+    const following = req.query.following === "true";
+
+    if (me && following) {
+      return res.status(400).json({ message: "me and following cannot both be true" });
+    }
+
+    const templates = await getWorkoutTemplatesForUser(userId, limit, me ? "me" : following ? "following" : "all");
 
     return res.status(201).json({ data: templates,});
   } catch (error) {
     return handleControllerError(res, error, "Failed to get workout templates");
-  }
-};
-
-// ฟังก์ชัน: ดึง Workout Templates ของตัวเอง
-export const getMyWorkoutTemplatesController = async (req: Request, res: Response) => {
-  try {
-    const userId = req.user!.id;
-    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
-    const templates = await getMyWorkoutTemplates(userId, limit);
-
-    return res.status(201).json({ data: templates,});
-  } catch (error) {
-    return handleControllerError(res, error, "Failed to get your workout templates");
-  }
-};
-
-// ฟังก์ชัน: ดึง Workout Templates ของผู้ใช้ที่ติดตาม
-export const getFollowingWorkoutTemplatesController = async (req: Request, res: Response) => {
-  try {
-    const userId = req.user!.id;
-    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
-    const templates = await getFollowingWorkoutTemplates(userId, limit);
-    
-    return res.status(201).json({ data: templates, });
-  } catch (error) {
-    return handleControllerError(res, error, "Failed to get following workout templates");
   }
 };

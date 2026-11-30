@@ -4,7 +4,17 @@ import { Prisma } from "@prisma/client";
 export const clubCreatorSelect = { id: true, name: true, profileImage: true } as const;
 export const clubOwnerSelect = { creatorId: true } satisfies Prisma.ClubSelect;
 export const clubMemberIdSelect = { id: true } satisfies Prisma.ClubMemberSelect;
+
 export const clubSummarySelect = {
+  id: true,
+  creatorId: true,
+  name: true,
+  description: true,
+  profileImage: true,
+  _count: { select: { members: true } },
+} satisfies Prisma.ClubSelect;
+
+export const clubSelect = {
   id: true,
   creatorId: true,
   name: true,

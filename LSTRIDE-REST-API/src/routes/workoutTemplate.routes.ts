@@ -1,26 +1,13 @@
 import { Router } from "express";
 
-import { getPublicWorkoutTemplatesController, getMyWorkoutTemplatesController, getFollowingWorkoutTemplatesController, getWorkoutTemplateByIdController } from "../controllers/workoutTemplate.controller";
+import { getWorkoutTemplatesController, getWorkoutTemplateByIdController } from "../controllers/workoutTemplate.controller";
 import { createWorkoutTemplateController, updateWorkoutTemplateController, deleteWorkoutTemplateController, } from "../controllers/workoutTemplate.controller";
 
 const router = Router();
 
-// GET PUBLIC + FOLLOWERS_ONLY
 router.get(
   "/",
-  getPublicWorkoutTemplatesController
-);
-
-// GET MY
-router.get(
-  "/me",
-  getMyWorkoutTemplatesController
-);
-
-// GET FOLLOWING
-router.get(
-  "/following",
-  getFollowingWorkoutTemplatesController
+  getWorkoutTemplatesController
 );
 
 router.get(

@@ -11,7 +11,7 @@ interface JwtPayload {
 // ขยาย Type ของ Request ใน Express แบบ Global
 declare global {
   namespace Express {
-    interface Request {
+    interface User {
       user?: {
         id: string;
         role: string;
@@ -40,7 +40,7 @@ export const authMiddleware = (req: Request, res: Response, next: NextFunction) 
     req.user = {
       id: decoded.userId,
       role: decoded.role,
-    };
+    } as any;
 
     next();
   } catch (error) {
