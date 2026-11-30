@@ -56,9 +56,9 @@ export const updateWorkoutTemplateController = async (req: Request, res: Respons
       return res.status(400).json({ message: "Invalid visibility" });
     }
 
-    const template = await updateWorkoutTemplate(id as string, userId, { name, description, visibility, });
+    await updateWorkoutTemplate(id as string, userId, { name, description, visibility, });
 
-    return res.status(200).json({ data: template,});
+    return res.status(200).json({ message: "Workout template updated successfully" });
   } catch (error) {
     return handleControllerError(res, error, "Failed to update workout template");
   }
@@ -70,9 +70,9 @@ export const deleteWorkoutTemplateController = async (req: Request, res: Respons
     const userId = req.user!.id;
     const { id } = req.params;
 
-    const result = await deleteWorkoutTemplate(id as string, userId);
+    await deleteWorkoutTemplate(id as string, userId);
 
-    return res.status(201).json({ data: result,});
+    return res.status(200).json({ message: "Workout template deleted successfully" });
   } catch (error) {
     return handleControllerError(res, error, "Failed to delete workout template");
   }
@@ -92,7 +92,7 @@ export const getWorkoutTemplatesController = async (req: Request, res: Response)
 
     const templates = await getWorkoutTemplatesForUser(userId, limit, me ? "me" : following ? "following" : "all");
 
-    return res.status(201).json({ data: templates,});
+    return res.status(200).json({ data: templates });
   } catch (error) {
     return handleControllerError(res, error, "Failed to get workout templates");
   }

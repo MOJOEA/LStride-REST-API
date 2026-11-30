@@ -42,8 +42,8 @@ export const updateCommentController = async (req: Request, res: Response) => {
 
     if (!validateContent(content)) return res.status(400).json({ message: "Content is required" });
 
-    const comment = await updateComment(userId, commentId as string, content);
-    return res.status(200).json({ data: comment });
+    await updateComment(userId, commentId as string, content);
+    return res.status(200).json({ message: "Comment updated successfully" });
   } catch (error) {
     return handleCommentError(res, error, "edit");
   }

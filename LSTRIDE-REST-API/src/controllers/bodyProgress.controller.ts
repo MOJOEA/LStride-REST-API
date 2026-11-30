@@ -62,14 +62,14 @@ export const updateBodyProgressController = async (req: Request, res: Response) 
       : undefined;
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
-    const data = await updateBodyProgress(userId, bid as string, {
+    await updateBodyProgress(userId, bid as string, {
       weight: optionalNumber(weight),
       height: optionalNumber(height),
       photo,
       recordedAt
     });
 
-    return res.status(200).json({ data });
+    return res.status(200).json({ message: "Body progress updated successfully" });
   } catch (error) {
     return handleBodyProgressError(res, error, "updateBodyProgressController");
   }

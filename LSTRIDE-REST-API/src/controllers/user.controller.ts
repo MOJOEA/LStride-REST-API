@@ -52,8 +52,8 @@ export const updateProfileController = async (req: Request, res: Response) => {
       ? `/uploads/profile/${req.file.filename}`
       : undefined;
 
-    const user = await updateProfile( tokenUid, { name, gender, bio }, currentPassword, newPassword, profileImage );
-    return res.status(200).json({ data: user });
+    await updateProfile( tokenUid, { name, gender, bio }, currentPassword, newPassword, profileImage );
+    return res.status(200).json({ message: "Profile updated successfully" });
   } catch (error) {
     return handleUserError(res, error, "updateProfileController");
   }

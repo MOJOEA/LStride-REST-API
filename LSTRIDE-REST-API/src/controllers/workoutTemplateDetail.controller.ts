@@ -17,8 +17,8 @@ export const createWorkoutTemplateDetailController = async (req: Request, res: R
       return res.status(400).json({ message: "exerciseId is required" });
     }
 
-    const detail = await createWorkoutTemplateDetail( templateId as string, { exerciseId, sets, reps, weight } );
-    return res.status(201).json({ data: detail,});
+    await createWorkoutTemplateDetail( templateId as string, { exerciseId, sets, reps, weight } );
+    return res.status(201).json({ message: "Workout template detail created successfully" });
   } catch (error) {
     return handleControllerError(res, error, "Failed to create workout template detail");
   }
@@ -34,8 +34,8 @@ export const updateWorkoutTemplateDetailController = async ( req: Request, res: 
       return res.status(400).json({ message: "All fields are required" });
     }
 
-    const detail = await updateWorkoutTemplateDetail(detailId as string, { sets, reps, weight, });
-    return res.status(201).json({ data: detail,});
+    await updateWorkoutTemplateDetail(detailId as string, { sets, reps, weight, });
+    return res.status(201).json({ message: "Workout template detail updated successfully" });
   } catch (error) {
     return handleControllerError(res, error, "Failed to update workout template detail");
   }
@@ -45,9 +45,9 @@ export const deleteWorkoutTemplateDetailController = async (req: Request, res: R
   try {
     const { detailId } = req.params;
     
-    const result = await deleteWorkoutTemplateDetail(detailId as string);
+    await deleteWorkoutTemplateDetail(detailId as string);
 
-    return res.status(201).json({ data: result,});
+    return res.status(200).json({ message: "Workout template detail deleted successfully" });
   } catch (error) {
     return handleControllerError(res, error, "Failed to delete workout template detail");
   }

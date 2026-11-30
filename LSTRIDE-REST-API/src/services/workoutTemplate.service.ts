@@ -59,16 +59,12 @@ export const getWorkoutTemplateById = async (templateId: string) => {
     },
     exercise: exercise.map(({ exercise: data, ...detail }) => ({
       ...detail,
-      exerciseName: data.name,
-      images: data.images,
+      ...data,
     })),
   };
 };
 
-export const createWorkoutTemplate = async (
-  creatorId: string,
-  data: CreateWorkoutTemplateData
-) => {
+export const createWorkoutTemplate = async ( creatorId: string, data: CreateWorkoutTemplateData) => {
   return prisma.workoutTemplate.create({
     // @ts-ignore
     data: {
@@ -81,11 +77,7 @@ export const createWorkoutTemplate = async (
   });
 };
 
-export const updateWorkoutTemplate = async (
-  id: string,
-  creatorId: string,
-  data: UpdateWorkoutTemplateData
-) => {
+export const updateWorkoutTemplate = async ( id: string, creatorId: string, data: UpdateWorkoutTemplateData) => {
   await verifyTemplateOwner(id, creatorId);
 
   return prisma.workoutTemplate.update({
@@ -102,11 +94,7 @@ export const deleteWorkoutTemplate = async (id: string, creatorId: string) => {
   return { message: "Workout template deleted successfully" };
 };
 
-export const getWorkoutTemplatesForUser = async (
-  userId: string,
-  limit: number,
-  filter: "all" | "me" | "following"
-) => {
+export const getWorkoutTemplatesForUser = async ( userId: string, limit: number, filter: "all" | "me" | "following") => {
   if (filter === "me") {
     return getWorkoutTemplates({ creatorId: userId }, limit);
   }

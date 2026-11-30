@@ -8,7 +8,7 @@
 - ส่ง JSON ด้วย `Content-Type: application/json`; endpoint อัปโหลดรูปให้ใช้ `multipart/form-data`
 - ทุก endpoint ต้องแนบ `Authorization: Bearer <token>` ยกเว้น `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/google` และ `GET /api/types`
 - URL รูปที่ตอบกลับเป็น path เช่น `/uploads/posts/<filename>`; server เปิดไฟล์ใต้ `/uploads`
-- ตัวอย่าง response ใช้ `{ "data": ... }` เพื่อสื่อโครงสร้าง โดย field ภายในขึ้นกับข้อมูลที่บันทึกและ relation ที่ include
+- response ของการอ่าน/สร้างมักครอบผลลัพธ์ด้วย `{ "data": ... }`; เมื่อ `PUT` หรือ `DELETE` สำเร็จจะตอบ `{ "message": "..." }` เท่านั้น
 
 ## เอกสารแยกตาม route
 
