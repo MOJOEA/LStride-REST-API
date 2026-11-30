@@ -32,10 +32,7 @@ export const getBodyProgress = async (userId: string, date: string) => {
   return prisma.bodyProgress.findMany({
     where: {
       userId,
-      recordedAt: {
-        gte: start,
-        lt: end
-      }
+      recordedAt: { gte: start, lt: end}
     },
     orderBy: { recordedAt: "desc" },
     select: bodyProgressSelect
@@ -52,9 +49,7 @@ export const createBodyProgress = async ( userId: string, date: string, data: Bo
   return prisma.bodyProgress.create({
     data: {
       userId,
-      ...(data.weight !== undefined && { weight: data.weight }),
-      ...(data.height !== undefined && { height: data.height }),
-      ...(data.photo !== undefined && { photo: data.photo }),
+      ...data,
       recordedAt,
     },
     select: bodyProgressSelect
@@ -72,7 +67,6 @@ export const updateBodyProgress = async ( userId: string, bid: string, data: Bod
   const recordedAt = data.recordedAt?.trim() ? new Date(data.recordedAt) : undefined;
   if (recordedAt !== undefined) {
     if (isNaN(recordedAt.getTime())) throw new Error("INVALID_RECORDED_AT");
-
     const date = `${recordedAt.getUTCFullYear()}-${String(recordedAt.getUTCMonth() + 1).padStart(2, "0")}`;
     validateRecordedAt(recordedAt, date);
   }
@@ -80,9 +74,7 @@ export const updateBodyProgress = async ( userId: string, bid: string, data: Bod
   return prisma.bodyProgress.update({
     where: { id: bid },
     data: omitNoUpdateValues({
-      weight: data.weight,
-      height: data.height,
-      photo: data.photo,
+      ...data,
       recordedAt,
     }),
     select: bodyProgressSelect

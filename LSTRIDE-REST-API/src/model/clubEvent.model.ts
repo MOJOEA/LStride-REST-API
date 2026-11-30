@@ -14,11 +14,7 @@ export type UpdateClubEventData = {
   description?: string;
   scheduledAt?: string;
 };
-// RequiredModel
-export type RequiredClubEventFields = {
-  description: string;
-  scheduledAt: string;
-};
+
 export type ClubEventPermissionRecord = {
   creatorId: string;
   clubId: string;

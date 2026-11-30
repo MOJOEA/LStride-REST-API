@@ -5,35 +5,19 @@ import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
 import { formatUser, userSummarySelect, updatedUserProfileSelect, userPasswordSelect, userProfileSelect as userSelect, type UpdateProfileData, type UserListOptions, type UserProfilePayload } from "../model/user.model";
 
 // ฟังก์ชัน: แก้ไขโปรไฟล์ผู้ใช้
-export const updateProfile = async (
-  userId: string,
-  data: UpdateProfileData,
-  currentPassword: string,
-  newPassword?: string,
-  profileImage?: string
-) => {
+export const updateProfile = async ( userId: string, data: UpdateProfileData, currentPassword: string, newPassword?: string, profileImage?: string) => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: userPasswordSelect,
   });
 
-  if (!user) {
-    throw new Error("USER_NOT_FOUND");
-  }
-
-  if (!user.password) {
-    throw new Error("INVALID_PASSWORD");
-  }
+  if (!user) throw new Error("USER_NOT_FOUND");
+  if (!user.password) throw new Error("INVALID_PASSWORD");
 
   const isPasswordValid = await comparePassword(currentPassword, user.password);
+  if (!isPasswordValid) throw new Error("INVALID_PASSWORD");
 
-  if (!isPasswordValid) {
-    throw new Error("INVALID_PASSWORD");
-  }
-
-  const hashedPassword = newPassword
-    ? await hashPassword(newPassword)
-    : undefined;
+  const hashedPassword = newPassword ? await hashPassword(newPassword) : undefined;
 
   return prisma.user.update({
     where: { id: userId },
@@ -65,7 +49,7 @@ export const getUsers = async (options: UserListOptions) => {
 export const getUserById = async (uid: string, currentUserId: string) => {
   const user = await prisma.user.findUnique({
     where: { id: uid },
-    select: userSelect,
+    select: userProfileSelect,
   });
 
   if (!user) throw new Error("USER_NOT_FOUND");

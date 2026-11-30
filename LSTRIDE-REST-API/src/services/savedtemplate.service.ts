@@ -1,12 +1,11 @@
 import { prisma } from "../lib/prisma";
-import { savedTemplateIdSelect, savedTemplateListSelect } from "../model/savedtemplate.model";
+import { savedTemplateListSelect } from "../model/savedtemplate.model";
 
 // ฟังก์ชัน: จัดรูปแบบข้อมูล Template ที่บันทึกไว้
 const formatSavedTemplate = (savedTemplate: any) => {
-  const { id: sid, templateId, template } = savedTemplate;
+  const { templateId, template } = savedTemplate;
 
   return {
-    sid,
     id: templateId,
     name: template.name,
     description: template.description,
@@ -35,7 +34,7 @@ export const getSavedTemplates = async ( userId: string, limit: number, start: n
 export const saveTemplate = async (userId: string, templateId: string) => {
   const template = await prisma.workoutTemplate.findUnique({
     where: { id: templateId },
-    select: savedTemplateIdSelect,
+    select: { id: true },
   });
   if (!template) throw new Error("TEMPLATE_NOT_FOUND");
 
@@ -52,14 +51,14 @@ export const saveTemplate = async (userId: string, templateId: string) => {
 };
 
 // ฟังก์ชัน: ยกเลิกการบันทึก Template
-export const unsaveTemplate = async ( userId: string, savedTemplateId: string) => {
+export const unsaveTemplate = async ( userId: string, templateId: string) => {
   const savedTemplate = await prisma.savedTemplate.findFirst({
-    where: { id: savedTemplateId, userId },
-    select: savedTemplateIdSelect,
+    where: { templateId: templateId, userId },
+    select: { id: true },
   });
   if (!savedTemplate) throw new Error("SAVED_TEMPLATE_NOT_FOUND");
 
   return prisma.savedTemplate.delete({
-    where: { id: savedTemplateId },
-  });
+  where: { id: savedTemplate.id }
+});
 };
