@@ -4,6 +4,7 @@ import express from "express";
 import path from "path";
 
 import { authMiddleware } from "./middleware/auth.middleware";
+import { deletePostController } from "./controllers/post.controller";
 
 import authRoutes from "./routes/auth.routes";
 import userRoutes from "./routes/user.routes";
@@ -70,6 +71,8 @@ app.use(
     authMiddleware,
     postRoutes
 );
+
+app.delete("/api/post/:pid", authMiddleware, deletePostController);
 
 app.use(
     "/api/likes",

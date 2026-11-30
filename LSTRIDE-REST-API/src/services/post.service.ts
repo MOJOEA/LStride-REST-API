@@ -1,51 +1,59 @@
 
 import { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma";
-import { postCreatorIdSelect, postInclude, postsByUserInclude, type CreatePostData, type UpdatePostData } from "../model/post.model";
+import { postInclude, postsByUserInclude, type CreatePostData, type UpdatePostData } from "../model/post.model";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
 
 // ฟังก์ชัน: ดึงรายการโพสต์
-export const getPosts = async (limit: number, start: number) => {
-  return prisma.post.findMany({
+export const getPosts = async ( myid: string | undefined, limit: number, start: number, cid?: string, uid?: string ) => {
+  const posts = await prisma.post.findMany({
+    where: {
+      ...(cid ? { clubId: cid } : {}),
+      ...(uid ? { creatorId: uid } : {}),
+    },
     skip: start,
     take: limit,
     orderBy: { createdAt: "desc" },
-    include: postInclude,
+    include: {
+      ...(uid ? postsByUserInclude : postInclude),
+      ...(myid ? { likes: { where: { userId: myid }, select: { userId: true } } } : {}),
+    },
   });
+
+  return posts.map(({ likes, ...post }) => ({
+    ...post,
+    likethis: Boolean(likes?.length),
+  }));
 };
 
+
+
 // ฟังก์ชัน: ดึงรายละเอียดโพสต์
-export const getPostById = async (postId: string) => {
-  return prisma.post.findUnique({
+export const getPostById = async (postId: string, userId?: string) => {
+  const post = await prisma.post.findUnique({
     where: { id: postId },
     include: postInclude,
   });
+  if (!post) return null;
+
+  const likethis = userId ? await getLikeThis(userId, postId) : false;
+  return { ...post, likethis };
 };
 
-// ฟังก์ชัน: ดึงโพสต์ของคลับ
-export const getPostClubById = async (clubId: string) => {
-  return prisma.post.findMany({
-    where: { clubId },
-    include: postInclude,
-  });
-};
 
-// ฟังก์ชัน: ดึงโพสต์ทั้งหมดของผู้ใช้
-export const getPostsByUserId = async (uid: string, limit: number, start: number) => {
-  const user = await prisma.user.findUnique({
-    where: { id: uid },
-    select: postCreatorIdSelect,
-  });
+// ฟังก์ชัน: ลบโพสต์โดยเจ้าของหรือ Admin
+export const deletePost = async (postId: string, userId: string, isAdmin: boolean) => {
+  const post = await prisma.post.findUnique({ where: { id: postId } });
 
-  if (!user) throw new Error("USER_NOT_FOUND");
+  if (!post) throw new Error("POST_NOT_FOUND");
+  if (post.creatorId !== userId && !isAdmin) throw new Error("FORBIDDEN");
 
-  return prisma.post.findMany({
-    where: { creatorId: uid },
-    include: postsByUserInclude,
-    orderBy: { createdAt: "desc" },
-    take: limit,
-    skip: start,
-  });
+  const images = Array.isArray(post.images)
+    ? post.images.filter((image): image is string => typeof image === "string")
+    : [];
+
+  await prisma.post.delete({ where: { id: postId } });
+  return images;
 };
 
 // ฟังก์ชัน: สร้างโพสต์
@@ -95,3 +103,11 @@ export const updatePost = async (postId: string, userId: string, data: UpdatePos
 
   return { post: updatedPost, removedImages };
 };
+
+const getLikeThis = async (userId: string, postId: string): Promise<boolean> => {
+  return !!(await prisma.like.findUnique({
+    where: { userId_postId: { userId, postId } },
+    select: { id: true },
+  }));
+};
+

@@ -2,20 +2,7 @@
 import { prisma } from "../lib/prisma";
 import { hashPassword, comparePassword } from "../utils/password";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
-import { updatedUserProfileSelect, userPasswordSelect, userSummarySelect,  userProfileSelect, type UpdateProfileData, type UserListOptions, type UserProfilePayload } from "../model/user.model";
-import { formatUser } from "../model/user.model"
-
-// ฟังก์ชัน: ดึงข้อมูลผู้ใช้ปัจจุบัน
-export const getMe = async (userId: string) => {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: userProfileSelect,
-  });
-
-  if (!user) throw new Error("User not found");
-
-  return formatUser(user);
-};
+import { formatUser, userSummarySelect, updatedUserProfileSelect, userPasswordSelect, userProfileSelect as userSelect, type UpdateProfileData, type UserListOptions, type UserProfilePayload } from "../model/user.model";
 
 // ฟังก์ชัน: แก้ไขโปรไฟล์ผู้ใช้
 export const updateProfile = async ( userId: string, data: UpdateProfileData, currentPassword: string, newPassword?: string, profileImage?: string) => {
@@ -59,7 +46,7 @@ export const getUsers = async (options: UserListOptions) => {
 };
 
 // ฟังก์ชัน: ดึงข้อมูลผู้ใช้ตาม ID
-export const getUserById = async (uid: string) => {
+export const getUserById = async (uid: string, currentUserId: string) => {
   const user = await prisma.user.findUnique({
     where: { id: uid },
     select: userProfileSelect,
@@ -67,5 +54,12 @@ export const getUserById = async (uid: string) => {
 
   if (!user) throw new Error("USER_NOT_FOUND");
 
-  return formatUser(user);
+  const followthis = uid === currentUserId
+    ? null
+    : !!(await prisma.follow.findUnique({
+        where: { followerId_followingId: { followerId: currentUserId, followingId: uid } },
+        select: { id: true },
+      }));
+
+  return { ...formatUser(user), followthis };
 };

@@ -100,40 +100,29 @@ export const deleteWorkoutTemplate = async (id: string, creatorId: string) => {
   return { message: "Workout template deleted successfully" };
 };
 
-export const getPublicWorkoutTemplates = async (userId: string, limit: number) => {
-  const follows = await prisma.follow.findMany({
-    where: { followerId: userId },
-    select: {followingId: true},
-  });
+export const getWorkoutTemplatesForUser = async (
+  userId: string,
+  limit: number,
+  filter: "all" | "me" | "following"
+) => {
+  if (filter === "me") {
+    return getWorkoutTemplates({ creatorId: userId }, limit);
+  }
 
-  const followingIds = follows.map((follow) => follow.followingId);
+  if (filter === "following") {
+    const follows = await prisma.follow.findMany({
+      where: { followerId: userId },
+      select: followingIdsSelect,
+    });
+    const followingIds = follows.map((follow) => follow.followingId);
 
-  return getWorkoutTemplates({
-    creatorId: { not: userId },
-    OR: [
-      { visibility: Visibility.PUBLIC },
-      {
-        visibility: Visibility.FOLLOWERS_ONLY,
-        creatorId: { in: followingIds },
-      },
-    ],
-  }, limit);
-};
-
-export const getMyWorkoutTemplates = async (creatorId: string, limit: number) => {
-  return getWorkoutTemplates({ creatorId }, limit);
-};
-
-export const getFollowingWorkoutTemplates = async (userId: string, limit: number) => {
-  const follows = await prisma.follow.findMany({
-    where: { followerId: userId },
-    select: {followingId: true},
-  });
-
-  const followingIds = follows.map((follow) => follow.followingId);
+    return getWorkoutTemplates({
+      creatorId: { in: followingIds },
+      visibility: { not: Visibility.PRIVATE },
+    }, limit);
+  }
 
   return getWorkoutTemplates({
-    creatorId: { in: followingIds },
-    visibility: Visibility.FOLLOWERS_ONLY,
+    visibility: { not: Visibility.PRIVATE },
   }, limit);
 };

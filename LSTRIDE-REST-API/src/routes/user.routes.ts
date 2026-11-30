@@ -1,16 +1,11 @@
 import { Router } from "express";
 
 import { uploadProfileImage } from "../middleware/upload_profile.middleware";
-import { getMeController, getUsersController, getUserByIdController } from "../controllers/user.controller";
+import { getUsersController, getUserByIdController } from "../controllers/user.controller";
 import { updateProfileController } from "../controllers/user.controller";
 
 
 const router = Router();
-
-router.get(
-    "/me", 
-    getMeController
-);
 
 router.get(
     "/", 

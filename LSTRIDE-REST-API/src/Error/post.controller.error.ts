@@ -15,11 +15,12 @@ export const parseExistingImages = (value: unknown): string[] | undefined => {
 export const handlePostError = (
   res: Response,
   error: unknown,
-  action: "create" | "update" | "get" | "getPosts" | "getByUser"
+  action: "create" | "update" | "delete" | "get" | "getPosts" | "getByUser"
 ) => {
   if (error instanceof Error) {
     if (error.message === "POST_NOT_FOUND") return res.status(404).json({ message: "Post not found" });
     if (error.message === "FORBIDDEN" && action === "update") return res.status(403).json({ message: "You can only edit your own post" });
+    if (error.message === "FORBIDDEN" && action === "delete") return res.status(403).json({ message: "You do not have permission to delete this post" });
     if (error.message === "USER_NOT_FOUND" && action === "getByUser") return res.status(404).json({ message: "User not found" });
   }
 
@@ -28,6 +29,8 @@ export const handlePostError = (
     ? "Failed to create post"
     : action === "update"
       ? "Failed to update post"
+      : action === "delete"
+        ? "Failed to delete post"
       : action === "getPosts"
         ? "Failed to get posts"
         : action === "getByUser"

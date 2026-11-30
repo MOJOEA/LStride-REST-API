@@ -2,20 +2,7 @@
 import { Request, Response } from "express";
 import { handleUserError } from "../Error/user.controller.error";
 import { UserStatus } from "@prisma/client";
-import { updateProfile, getMe, getUsers, getUserById } from "../services/user.service";
-
-// ฟังก์ชัน: จัดการ Error ของ User
-
-
-// ฟังก์ชัน: ดึงข้อมูลผู้ใช้ปัจจุบัน
-export const getMeController = async (req: Request, res: Response) => {
-  try {
-    const user = await getMe(req.user!.id);
-    return res.status(200).json({ data: user, });
-  } catch (error) {
-    return handleUserError(res, error, "getMeController");
-  }
-};
+import { updateProfile, getUsers, getUserById } from "../services/user.service";
 
 // ฟังก์ชัน: ดึงรายการผู้ใช้ทั้งหมด
 export const getUsersController = async (req: Request, res: Response) => {
@@ -44,7 +31,7 @@ export const getUsersController = async (req: Request, res: Response) => {
 export const getUserByIdController = async (req: Request, res: Response) => {
   try {
     const { uid } = req.params;
-    const user = await getUserById(uid as string);
+    const user = await getUserById(uid as string, req.user!.id);
     return res.status(200).json({ data: user, });
   } catch (error) {
     return handleUserError(res, error, "getUserByIdController");

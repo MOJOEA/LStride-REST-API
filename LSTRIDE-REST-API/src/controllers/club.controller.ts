@@ -14,9 +14,6 @@ const getImagePath = ( files: { [fieldname: string]: Express.Multer.File[] } | u
     : currentPath;
 };
 
-// ฟังก์ชัน: จัดการ Error ของ Club
-
-
 // ฟังก์ชัน: สร้าง Club
 export const createClubController = async (req: Request, res: Response) => {
   try {
@@ -111,7 +108,7 @@ export const getClubsController = async (req: Request, res: Response) => {
 
     const clubs = await getClubs(limit, start, name);
 
-    return res.status(200).json({ data: { limit, start, name: name ?? null, clubs } });
+    return res.status(200).json({ data: clubs });
   } catch (error) {
     return handleClubError(res, error, "getClubs");
   }

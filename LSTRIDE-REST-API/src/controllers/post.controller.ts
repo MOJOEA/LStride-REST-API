@@ -1,7 +1,7 @@
 
 import { Request, Response } from "express";
 import { handlePostError, parseExistingImages } from "../Error/post.controller.error";
-import { createPost, updatePost, getPosts, getPostById, getPostClubById, getPostsByUserId } from "../services/post.service";
+import { createPost, updatePost, getPosts, getPostById, deletePost } from "../services/post.service";
 import { deletePostImages, cleanupUploadedImages } from "../services/post-image.service";
 
 // ฟังก์ชัน: สร้าง Post
@@ -79,13 +79,17 @@ export const updatePostController = async (req: Request, res: Response) => {
 // ฟังก์ชัน: ดึงรายการ Post
 export const getPostsController = async (req: Request, res: Response) => {
   try {
-    const limit = req.query.limit ? Number(req.query.limit) : 50;
-    const start = req.query.start ? Number(req.query.start) : 0;
-    const posts = await getPosts(limit, start);
+    const myid = req.user!.id
+    const cid = req.query.cid as string | undefined;
+    const uid = req.query.uid as string | undefined;
+    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
+    const start = Math.max(Number(req.query.start) || 0, 0);
+
+    const posts = await getPosts(myid, limit, start, cid, uid);
     
     return res.status(200).json({ data: posts });
   } catch (error) {
-    return handlePostError(res, error, "getPosts");
+    return handlePostError(res, error, req.query.uid ? "getByUser" : "getPosts");
   }
 };
 
@@ -93,7 +97,7 @@ export const getPostsController = async (req: Request, res: Response) => {
 export const getPostByIdController = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const post = await getPostById(id as string);
+    const post = await getPostById(id as string, req.user!.id);
 
     if (!post) return res.status(404).json({ message: "Post not found" });
     return res.status(200).json({ data: post });
@@ -102,32 +106,23 @@ export const getPostByIdController = async (req: Request, res: Response) => {
   }
 };
 
-// ฟังก์ชัน: ดึง Post ของ Club ตาม ID
-export const getPostClubByIdController = async (req: Request, res: Response) => {
+// ฟังก์ชัน: ลบโพสต์โดยเจ้าของหรือ Admin
+export const deletePostController = async (req: Request, res: Response) => {
   try {
-    const { cid } = req.params;
-    const post = await getPostClubById(cid as string);
+    const pid = req.params.pid;
+    const user = req.user as { id: string; role: string };
+    const uid = user.id;
+    const isAdmin = user.role === "ADMIN";
+  const images = await deletePost( pid as string, uid, isAdmin);
 
-    if (!post) return res.status(404).json({ message: "Post not found" });
-    return res.status(200).json({ data: post });
+    try {
+      await deletePostImages(images);
+    } catch {
+    }
+
+    return res.status(200).json({ message: "Post deleted successfully" });
   } catch (error) {
-    return handlePostError(res, error, "get");
+    return handlePostError(res, error, "delete");
   }
 };
 
-// ฟังก์ชัน: ดึงโพสต์ทั้งหมดของผู้ใช้
-export const getPostsByUserIdController = async (req: Request, res: Response) => {
-  try {
-    const { uid } = req.params;
-    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
-    const start = Math.max(Number(req.query.start) || 0, 0);
-
-    const posts = await getPostsByUserId(uid as string, limit, start);
-
-    return res.status(200).json({ 
-      data: posts, 
-    });
-  } catch (error) {
-    return handlePostError(res, error, "getByUser");
-  }
-};
