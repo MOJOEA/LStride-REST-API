@@ -14,7 +14,4 @@ export const reportListInclude = {
   },
 } satisfies Prisma.ReportInclude;
 // datatypeModel
-export type CreateReportData = { reporterId: string; postId: string; reason: string };
 export type CreateReportArgs = [reporterId: string, postId: string, reason: string];
-// RequiredModel
-export type RequiredReportFields = { reporterId: string; postId: string; reason: string };

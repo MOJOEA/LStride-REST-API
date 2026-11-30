@@ -2,7 +2,14 @@
 import { prisma } from "../lib/prisma";
 import { hashPassword, comparePassword } from "../utils/password";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
-import { formatUser, userSummarySelect, updatedUserProfileSelect, userPasswordSelect, userProfileSelect as userSelect, type UpdateProfileData, type UserListOptions, type UserProfilePayload } from "../model/user.model";
+import { formatUser, userSummarySelect, updatedUserProfileSelect, userPasswordSelect, userProfileSelect as userSelect, type UpdateProfileData, type UserListOptions } from "../model/user.model";
+
+export const getMe = async (userId: string) => {
+  return prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, name: true, profileImage: true },
+  });
+};
 
 // ฟังก์ชัน: แก้ไขโปรไฟล์ผู้ใช้
 export const updateProfile = async (

@@ -15,9 +15,3 @@ export const savedTemplateListSelect = {
 } satisfies Prisma.SavedTemplateSelect;
 export const savedTemplateIdSelect = { id: true } satisfies Prisma.SavedTemplateSelect;
 
-// datatypeModel
-export type SavedTemplateArgs = [userId: string, templateId: string];
-
-// RequiredModel
-export type RequiredSaveTemplateFields = { userId: string; templateId: string };
-

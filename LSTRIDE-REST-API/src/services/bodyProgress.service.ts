@@ -1,5 +1,4 @@
 
-import { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma";
 import { bodyProgressSelect, type BodyProgressData } from "../model/bodyProgress.model"
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";

@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import { Response } from "express";
 
 // ฟังก์ชัน: จัดการ Error ของ ClubMember
 export const handleClubMemberError = (res: Response, error: unknown, action: string) => {

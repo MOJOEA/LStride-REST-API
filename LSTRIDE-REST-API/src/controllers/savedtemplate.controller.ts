@@ -25,7 +25,7 @@ export const saveTemplateController = async ( req: Request, res: Response ) => {
   try {
     const { tid } = req.params;
 
-    const data = await saveTemplate(req.user!.id, tid as string);
+    await saveTemplate(req.user!.id, tid as string);
     return res.status(201).json({ message: "Template saved successfully",});
   } catch (error) {
     return handleSavedTemplateError(res, error, "saveTemplateController");

@@ -1,6 +1,6 @@
 
 import { prisma } from "../lib/prisma";
-import { followerSelect, followingSelect, followUserSelect as creatorSelect, type FollowUserPayload } from "../model/follow.model";
+import { followerSelect, followingSelect, type FollowUserPayload } from "../model/follow.model";
 
 const formatUser = (user: FollowUserPayload) => ({
   id: user.id,

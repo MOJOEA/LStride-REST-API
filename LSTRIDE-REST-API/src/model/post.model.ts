@@ -11,8 +11,6 @@ export const postsByUserInclude = {
   ...postInclude,
   _count: { select: { likes: true, comments: true } },
 } satisfies Prisma.PostInclude;
-export const postCreatorIdSelect = { id: true } satisfies Prisma.UserSelect;
-
 // datatypeModel
 export type CreatePostData = RequiredPostFields & {
   title?: string;

@@ -11,7 +11,7 @@ export const createPostController = async (req: Request, res: Response) => {
   try {
     const userId = req.user!.id;
     const images = files.map((file) => `/uploads/posts/${file.filename}`);
-    const { title, content, clubId, workoutTemplateId, activityHistoryId } = req.body;
+    const { title, content, clubId, workoutTemplateId } = req.body;
 
     if ( !title || title.trim() === "" || !content || content.trim() === "" ) {
       await cleanupUploadedImages(files);
@@ -42,21 +42,18 @@ export const updatePostController = async (req: Request, res: Response) => {
   try {
     const userId = req.user!.id;
     const { id } = req.params;
-    const { title, content, clubId, workoutTemplateId, activityHistoryId } = req.body;
+    const { title, content, clubId, workoutTemplateId } = req.body;
 
     const existingImages = parseExistingImages(req.body.existingImages);
     const newImages = files.map((file) => `/uploads/posts/${file.filename}`);
 
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    const result = await updatePost(id, userId, {
+    const result = await updatePost(id as string, userId, {
       title: title || undefined,
       content: content || undefined,
-      existingImages,
+      ...(existingImages !== undefined && { existingImages }),
       newImages,
       clubId: clubId || undefined,
       workoutTemplateId: workoutTemplateId || undefined,
-      activityHistoryId: activityHistoryId || undefined,
     });
 
     databaseUpdated = true;
