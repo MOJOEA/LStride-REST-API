@@ -2,30 +2,7 @@
 import { prisma } from "../lib/prisma";
 import { hashPassword, comparePassword } from "../utils/password";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
-import { updatedUserProfileSelect, userPasswordSelect, userProfileSelect as userSelect, type UpdateProfileData, type UserListOptions, type UserProfilePayload } from "../model/user.model";
-
-const formatUser = (user: UserProfilePayload) => ({
-  id: user.id,
-  name: user.name,
-  gender: user.gender,
-  email: user.email,
-  bio: user.bio,
-  profileImage: user.profileImage,
-  followingCount: user._count.following,
-  followerCount: user._count.followers,
-});
-
-// ฟังก์ชัน: ดึงข้อมูลผู้ใช้ปัจจุบัน
-export const getMe = async (userId: string) => {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: userSelect,
-  });
-
-  if (!user) throw new Error("User not found");
-
-  return formatUser(user);
-};
+import { formatUser, userSummarySelect, updatedUserProfileSelect, userPasswordSelect, userProfileSelect as userSelect, type UpdateProfileData, type UserListOptions, type UserProfilePayload } from "../model/user.model";
 
 // ฟังก์ชัน: แก้ไขโปรไฟล์ผู้ใช้
 export const updateProfile = async (
@@ -75,17 +52,17 @@ export const getUsers = async (options: UserListOptions) => {
       ...(email && { email: { contains: email, mode: "insensitive" } }),
       ...(status && { status }),
     },
-    select: userSelect,
+    select: userSummarySelect,
     orderBy: { createdAt: "desc" },
     take: limit,
     skip: start,
   });
 
-  return users.map(formatUser);
+  return users;
 };
 
 // ฟังก์ชัน: ดึงข้อมูลผู้ใช้ตาม ID
-export const getUserById = async (uid: string) => {
+export const getUserById = async (uid: string, currentUserId: string) => {
   const user = await prisma.user.findUnique({
     where: { id: uid },
     select: userSelect,
@@ -93,5 +70,12 @@ export const getUserById = async (uid: string) => {
 
   if (!user) throw new Error("USER_NOT_FOUND");
 
-  return formatUser(user);
+  const followthis = uid === currentUserId
+    ? null
+    : !!(await prisma.follow.findUnique({
+        where: { followerId_followingId: { followerId: currentUserId, followingId: uid } },
+        select: { id: true },
+      }));
+
+  return { ...formatUser(user), followthis };
 };
