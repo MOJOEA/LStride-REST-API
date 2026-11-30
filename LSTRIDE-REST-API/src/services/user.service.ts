@@ -2,24 +2,14 @@
 import { prisma } from "../lib/prisma";
 import { hashPassword, comparePassword } from "../utils/password";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
-import { updatedUserProfileSelect, userPasswordSelect, userProfileSelect as userSelect, type UpdateProfileData, type UserListOptions, type UserProfilePayload } from "../model/user.model";
-
-const formatUser = (user: UserProfilePayload) => ({
-  id: user.id,
-  name: user.name,
-  gender: user.gender,
-  email: user.email,
-  bio: user.bio,
-  profileImage: user.profileImage,
-  followingCount: user._count.following,
-  followerCount: user._count.followers,
-});
+import { updatedUserProfileSelect, userPasswordSelect, userSummarySelect,  userProfileSelect, type UpdateProfileData, type UserListOptions, type UserProfilePayload } from "../model/user.model";
+import { formatUser } from "../model/user.model"
 
 // ฟังก์ชัน: ดึงข้อมูลผู้ใช้ปัจจุบัน
 export const getMe = async (userId: string) => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: userSelect,
+    select: userProfileSelect,
   });
 
   if (!user) throw new Error("User not found");
@@ -28,35 +18,19 @@ export const getMe = async (userId: string) => {
 };
 
 // ฟังก์ชัน: แก้ไขโปรไฟล์ผู้ใช้
-export const updateProfile = async (
-  userId: string,
-  data: UpdateProfileData,
-  currentPassword: string,
-  newPassword?: string,
-  profileImage?: string
-) => {
+export const updateProfile = async ( userId: string, data: UpdateProfileData, currentPassword: string, newPassword?: string, profileImage?: string) => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: userPasswordSelect,
   });
 
-  if (!user) {
-    throw new Error("USER_NOT_FOUND");
-  }
-
-  if (!user.password) {
-    throw new Error("INVALID_PASSWORD");
-  }
+  if (!user) throw new Error("USER_NOT_FOUND");
+  if (!user.password) throw new Error("INVALID_PASSWORD");
 
   const isPasswordValid = await comparePassword(currentPassword, user.password);
+  if (!isPasswordValid) throw new Error("INVALID_PASSWORD");
 
-  if (!isPasswordValid) {
-    throw new Error("INVALID_PASSWORD");
-  }
-
-  const hashedPassword = newPassword
-    ? await hashPassword(newPassword)
-    : undefined;
+  const hashedPassword = newPassword ? await hashPassword(newPassword) : undefined;
 
   return prisma.user.update({
     where: { id: userId },
@@ -75,20 +49,20 @@ export const getUsers = async (options: UserListOptions) => {
       ...(email && { email: { contains: email, mode: "insensitive" } }),
       ...(status && { status }),
     },
-    select: userSelect,
+    select: userSummarySelect,
     orderBy: { createdAt: "desc" },
     take: limit,
     skip: start,
   });
 
-  return users.map(formatUser);
+  return users;
 };
 
 // ฟังก์ชัน: ดึงข้อมูลผู้ใช้ตาม ID
 export const getUserById = async (uid: string) => {
   const user = await prisma.user.findUnique({
     where: { id: uid },
-    select: userSelect,
+    select: userProfileSelect,
   });
 
   if (!user) throw new Error("USER_NOT_FOUND");

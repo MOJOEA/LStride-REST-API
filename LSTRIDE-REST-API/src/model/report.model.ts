@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { userSummarySelect } from "./user.model";
 
 // SelectModel
 export const reportListInclude = {
@@ -9,12 +10,11 @@ export const reportListInclude = {
       title: true,
       content: true,
       images: true,
-      creator: { select: { id: true, name: true, profileImage: true } },
+      creator: { select: userSummarySelect },
     },
   },
 } satisfies Prisma.ReportInclude;
 // datatypeModel
-export type CreateReportData = { reporterId: string; postId: string; reason: string };
 export type CreateReportArgs = [reporterId: string, postId: string, reason: string];
 // RequiredModel
 export type RequiredReportFields = { reporterId: string; postId: string; reason: string };

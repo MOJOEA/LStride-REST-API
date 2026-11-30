@@ -49,11 +49,7 @@ export const getClubActivities = async (clubId: string, limit: number, start: nu
 };
 
 // ฟังก์ชัน: สร้างกิจกรรมของ Club
-export const createClubActivity = async (
-  userId: string,
-  clubId: string,
-  data: CreateClubEventData
-) => {
+export const createClubActivity = async ( userId: string, clubId: string, data: CreateClubEventData ) => {
   const club = await prisma.club.findUnique({ where: { id: clubId } });
   if (!club) throw new Error("CLUB_NOT_FOUND");
 
@@ -70,11 +66,7 @@ export const createClubActivity = async (
 };
 
 // ฟังก์ชัน: แก้ไขกิจกรรมของ Club
-export const updateClubActivity = async (
-  userId: string,
-  activityId: string,
-  data: UpdateClubEventData
-) => {
+export const updateClubActivity = async ( userId: string, activityId: string, data: UpdateClubEventData ) => {
   const activity = await prisma.clubActivity.findUnique({
     where: { id: activityId },
     include: clubEventPermissionInclude,
@@ -86,9 +78,7 @@ export const updateClubActivity = async (
 
   const updateData = omitNoUpdateValues({
     description: data.description,
-    scheduledAt: data.scheduledAt?.trim()
-      ? validateScheduledAt(data.scheduledAt)
-      : undefined,
+    scheduledAt: data.scheduledAt?.trim() ? validateScheduledAt(data.scheduledAt) : undefined,
   });
 
   return prisma.clubActivity.update({

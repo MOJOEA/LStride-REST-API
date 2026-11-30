@@ -17,9 +17,3 @@ export type BodyProgressData = {
   photo?: string;
   recordedAt?: string;
 };
-
-// RequiredModel
-export type RequiredBodyProgressFields = {
-  userId: string;
-  recordedAt: Date;
-};
