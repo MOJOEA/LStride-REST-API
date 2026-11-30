@@ -59,13 +59,13 @@ export const updateClubController = async (req: Request, res: Response) => {
     const profileImage = getImagePath(files, "profileImage", "club_profileImage", req.body.profileImage);
     const bannerImage = getImagePath(files, "bannerImage", "club_banner", req.body.bannerImage);
 
-    const club = await updateClub(clubId as string, userId, {
+    await updateClub(clubId as string, userId, {
       ...req.body,
       profileImage,
       bannerImage
     });
 
-    return res.status(200).json({ data: club });
+    return res.status(200).json({ message: "Club updated successfully" });
   } catch (error) {
     return handleClubError(res, error, "update");
   }
@@ -105,8 +105,10 @@ export const getClubsController = async (req: Request, res: Response) => {
     const limit = Math.min(Math.max(Number(req.query.limit) || 10, 1), 100);
     const start = Math.max(Number(req.query.start) || 0, 0);
     const name = typeof req.query.name === "string" ? req.query.name : undefined;
+    const me = req.query.me === "true";
+    const userId = me ? req.user!.id : undefined;
 
-    const clubs = await getClubs(limit, start, name);
+    const clubs = await getClubs(limit, start, name, userId);
 
     return res.status(200).json({ data: clubs });
   } catch (error) {

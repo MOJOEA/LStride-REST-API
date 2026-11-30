@@ -50,12 +50,12 @@ export const updateClubActivityController = async (req: Request, res: Response) 
     const { ceid } = req.params;
     const { description, scheduledAt } = req.body;
 
-    const data = await updateClubActivity(userId, ceid as string, {
+    await updateClubActivity(userId, ceid as string, {
       description,
       scheduledAt
     });
 
-    return res.status(200).json({ data });
+    return res.status(200).json({ message: "Club activity updated successfully" });
   } catch (error) {
     return handleClubActivityError(res, error, "updateClubActivityController");
   }

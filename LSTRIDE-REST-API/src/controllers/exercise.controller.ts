@@ -97,9 +97,9 @@ export const updateExerciseController = async (req: Request, res: Response) => {
       return res.status(400).json({ message: "Invalid exercise data" });
     }
 
-    const exercise = await updateExercise(id as string, data);
+    await updateExercise(id as string, data);
 
-    return res.status(200).json({ data: exercise });
+    return res.status(200).json({ message: "Exercise updated successfully" });
   } catch (error) {
     return handleExerciseError(res, error, "updateExerciseController");
   }

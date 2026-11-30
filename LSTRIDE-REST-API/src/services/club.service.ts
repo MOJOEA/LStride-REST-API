@@ -40,11 +40,12 @@ export const deleteClub = async (clubId: string, userId: string) => {
 };
 
 // ฟังก์ชัน: ดึงรายการคลับ
-export const getClubs = async (limit: number, start: number, name?: string) => {
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
+export const getClubs = async (limit: number, start: number, name?: string, memberUserId?: string) => {
   return prisma.club.findMany({
-    where: name ? { name: { contains: name, mode: "insensitive" } } : undefined,
+    where: {
+      ...(name ? { name: { contains: name, mode: "insensitive" } } : {}),
+      ...(memberUserId ? { members: { some: { userId: memberUserId } } } : {}),
+    },
     skip: start,
     take: limit,
     orderBy: { createdAt: "desc" },

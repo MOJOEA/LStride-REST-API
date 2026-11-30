@@ -19,14 +19,16 @@ export const workoutTemplateListSelect = {
     orderBy: { id: "asc" },
   },
 } satisfies Prisma.WorkoutTemplateSelect;
+export const followingIdsSelect = {
+  followingId: true,
+} satisfies Prisma.FollowSelect;
 
 export const workoutTemplateExerciseInclude = {
-  exercise: { 
-    select: { 
-      name: true, 
-      level: true,
-      instructions: true,
-      images: true } },
+  exercise: { select: { 
+    name: true, 
+    level: true,
+    instructions: true,
+    images: true } },
 } satisfies Prisma.WorkoutTemplateDetailInclude;
 
 // datatypeModel

@@ -36,6 +36,14 @@ export const getClubChatId = async (clubId: string) => {
   return chat ? chat.id : null;
 };
 
+export const updateChatroomLastMessage = async (chatId: string, lastMessage: string) => {
+  return prisma.chatroom.update({
+    where: { id: chatId },
+    data: { lastMessage },
+    select: chatroomIdSelect,
+  });
+};
+
 // ฟังก์ชัน: สร้างหรือค้นหาห้องแชทเดี่ยว
 export const getOrCreatePrivateChat = async (tid1: string, tid2: string) => {
   const [targetId1, targetId2] = [tid1, tid2].sort() as RequiredPrivateChatFields;

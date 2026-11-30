@@ -30,9 +30,9 @@ export const createReportController = async (req: Request, res: Response) => {
       return res.status(400).json({ message: "Reason is required" });
     }
 
-    const report = await createReport(req.user.id, pid as string, reason.trim());
+    await createReport(req.user.id, pid as string, reason.trim());
 
-    return res.status(201).json({ data: report,});
+    return res.status(201).json({ message: "Report submitted successfully" });
   } catch (error) {
     return handleReportError(res, error, "createReportController");
   }

@@ -12,7 +12,7 @@ export const followUserController = async (req: Request, res: Response) => {
     const followerId = req.user!.id;
     const followingId = req.params.uid as string;
 
-    const [result, chatId] = await Promise.all([
+    const [, chatId] = await Promise.all([
       followUser(followerId, followingId),
       getOrCreatePrivateChat(followerId, followingId),
     ]);
@@ -23,7 +23,7 @@ export const followUserController = async (req: Request, res: Response) => {
       handleJoinChatroom(followingId, chatId),
     ]);
 
-    return res.status(201).json({ data: result });
+    return res.status(201).json({ message: "Followed successfully" });
   } catch (error) {
     return handleFollowError(res, error, "followUserController");
   }
@@ -57,9 +57,9 @@ export const getFollowersController = async (req: Request, res: Response) => {
     const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
     const start = Math.max(Number(req.query.start) || 0, 0);
 
-    const followers = await getFollowers(uid as string, limit, start);
+    await getFollowers(uid as string, limit, start);
 
-    return res.status(200).json({ data: followers, });
+    return res.status(200).json({ message: "Followers retrieved successfully" });
   } catch (error) {
     return handleFollowError(res, error, "getFollowersController");
   }
@@ -72,9 +72,9 @@ export const getFollowingController = async (req: Request, res: Response) => {
     const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
     const start = Math.max(Number(req.query.start) || 0, 0);
 
-    const following = await getFollowing(uid as string, limit, start);
+    await getFollowing(uid as string, limit, start);
 
-    return res.status(200).json({ data: following, });
+    return res.status(200).json({ message: "Following users retrieved successfully" });
   } catch (error) {
     return handleFollowError(res, error, "getFollowingController");
   }

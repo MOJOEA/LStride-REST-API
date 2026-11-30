@@ -20,7 +20,7 @@ const verifyDetail = async (detailId: string) => {
 };
 
 // ฟังก์ชัน: เพิ่มท่าออกกำลังกายเข้าในตารางฝึก
-export const createWorkoutTemplateDetail = async ( templateId: string, data: CreateWorkoutTemplateDetailData ) => {
+export const createWorkoutTemplateDetail = async ( templateId: string, data: CreateWorkoutTemplateDetailData) => {
   const [template, exercise, existingDetail] = await Promise.all([
     prisma.workoutTemplate.findUnique({ where: { id: templateId } }),
     prisma.exercise.findUnique({ where: { id: data.exerciseId } }),

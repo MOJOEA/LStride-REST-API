@@ -66,7 +66,7 @@ export const updatePostController = async (req: Request, res: Response) => {
     } catch {
     }
 
-    return res.status(200).json({ data: result.post });
+    return res.status(200).json({ message: "Post updated successfully" });
   } catch (error) {
     if (!databaseUpdated) {
       await cleanupUploadedImages(files);
