@@ -56,7 +56,7 @@ export const getUsers = async (options: UserListOptions) => {
 export const getUserById = async (uid: string, currentUserId: string) => {
   const user = await prisma.user.findUnique({
     where: { id: uid },
-    select: userProfileSelect,
+    select: userSelect,
   });
 
   if (!user) throw new Error("USER_NOT_FOUND");

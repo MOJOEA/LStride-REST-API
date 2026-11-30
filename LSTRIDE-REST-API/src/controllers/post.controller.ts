@@ -12,8 +12,14 @@ export const createPostController = async (req: Request, res: Response) => {
     const userId = req.user!.id;
     const images = files.map((file) => `/uploads/posts/${file.filename}`);
     const { title, content, clubId, workoutTemplateId } = req.body;
+    const normalizedTitle = typeof title === "string" ? title.trim() : undefined;
 
-    if ( !title || title.trim() === "" || !content || content.trim() === "" ) {
+    if (title !== undefined && typeof title !== "string") {
+      await cleanupUploadedImages(files);
+      return res.status(400).json({ message: "Title must be a string" });
+    }
+
+    if (typeof content !== "string" || !content.trim()) {
       await cleanupUploadedImages(files);
       return res.status(400).json({ message: "Content is required" });
     }
@@ -21,7 +27,7 @@ export const createPostController = async (req: Request, res: Response) => {
     const post = await createPost({
       creatorId: userId,
       content,
-      title: title || undefined,
+      ...(normalizedTitle ? { title: normalizedTitle } : {}),
       images,
       clubId: clubId || undefined,
       workoutTemplateId: workoutTemplateId || undefined,

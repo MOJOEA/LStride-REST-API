@@ -1,7 +1,7 @@
 import { prisma } from "../lib/prisma";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
 import type { CreateClubData, UpdateClubData } from "../model/club.model";
-import { clubSelect, clubMemberIdSelect, clubOwnerSelect, clubSummarySelect } from "../model/club.model";
+import { clubSelect, clubSummarySelect } from "../model/club.model";
 
 // ฟังก์ชัน: ตรวจสอบเจ้าของคลับ
 const checkClubOwner = async (clubId: string, userId: string) => {
