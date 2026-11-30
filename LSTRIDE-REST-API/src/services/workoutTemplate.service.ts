@@ -2,7 +2,7 @@
 import { Visibility, Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
-import { followingIdsSelect, workoutTemplateExerciseInclude, workoutTemplateListSelect, workoutTemplateSelect as templateSelect, type CreateWorkoutTemplateData, type UpdateWorkoutTemplateData } from "../model/workoutTemplate.model";
+import { workoutTemplateExerciseInclude, workoutTemplateListSelect, workoutTemplateSelect as templateSelect, type CreateWorkoutTemplateData, type UpdateWorkoutTemplateData } from "../model/workoutTemplate.model";
 
 // ฟังก์ชัน: เพิ่มข้อมูลสรุปของตารางฝึก
 const addTemplateInfo = (template: any) => {
@@ -45,7 +45,7 @@ export const getWorkoutTemplateById = async (templateId: string) => {
     prisma.workoutTemplateDetail.findMany({
       where: { templateId },
       orderBy: { id: "asc" },
-      include: workoutTemplateExerciseInclude,
+      include: workoutTemplateExerciseInclude
     }),
   ]);
 

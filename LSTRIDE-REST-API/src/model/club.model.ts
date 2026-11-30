@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { userSummarySelect } from "./user.model";
 
 // SelectModel
 export const clubCreatorSelect = { id: true, name: true, profileImage: true } as const;
@@ -22,10 +23,11 @@ export const clubSelect = {
   bannerImage: true,
   profileImage: true,
   joinPolicy: true,
-  creator: { select: clubCreatorSelect },
+  creator: { select: userSummarySelect },
   _count: { select: { members: true } },
   activities: { orderBy: { scheduledAt: "asc" } },
 } satisfies Prisma.ClubSelect;
+
 // datatypeModel
 export type CreateClubData = {
   name: string;

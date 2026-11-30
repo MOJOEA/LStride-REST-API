@@ -13,7 +13,6 @@ export const savedTemplateListSelect = {
   templateId: true,
   template: { select: savedWorkoutTemplateSelect },
 } satisfies Prisma.SavedTemplateSelect;
-export const savedTemplateIdSelect = { id: true } satisfies Prisma.SavedTemplateSelect;
 
 // datatypeModel
 export type SavedTemplateArgs = [userId: string, templateId: string];

@@ -11,6 +11,7 @@ export const workoutTemplateSelect = {
   updatedAt: true,
   creator: { select: userSummarySelect },
 } satisfies Prisma.WorkoutTemplateSelect;
+
 export const workoutTemplateListSelect = {
   ...workoutTemplateSelect,
   details: {
