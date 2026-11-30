@@ -16,7 +16,7 @@ router.post(
 );
 
 router.delete(
-    "/:sid",
+    "/:tid",
     unsaveTemplateController
 );
 

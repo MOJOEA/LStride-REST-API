@@ -36,9 +36,9 @@ export const saveTemplateController = async ( req: Request, res: Response ) => {
 export const unsaveTemplateController = async ( req: Request, res: Response ) => {
   try {
     const userId = req.user!.id;
-    const { sid } = req.params;
+    const { tid } = req.params;
 
-    await unsaveTemplate(userId, sid as string);
+    await unsaveTemplate(userId, tid as string);
     return res.status(200).json({
       message: "Template removed from saved list",
     });

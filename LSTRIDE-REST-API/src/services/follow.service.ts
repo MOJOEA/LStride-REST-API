@@ -2,17 +2,6 @@
 import { prisma } from "../lib/prisma";
 import { followerSelect, followingSelect, type FollowUserPayload } from "../model/follow.model";
 
-const formatUser = (user: FollowUserPayload) => ({
-  id: user.id,
-  name: user.name,
-  gender: user.gender,
-  email: user.email,
-  bio: user.bio,
-  profileImage: user.profileImage,
-  followingCount: user._count.following,
-  followerCount: user._count.followers,
-});
-
 // ฟังก์ชัน: ติดตามผู้ใช้
 export const followUser = async (followerId: string, followingId: string) => {
   if (followerId === followingId) throw new Error("CANNOT_FOLLOW_SELF");
@@ -55,7 +44,7 @@ export const getFollowers = async (uid: string, limit: number, start: number) =>
     skip: start,
   });
 
-  return follows.map((follow) => formatUser(follow.follower));
+  return follows;
 };
 
 // ฟังก์ชัน: ดึงรายชื่อผู้ที่กำลังติดตาม
@@ -68,5 +57,5 @@ export const getFollowing = async (uid: string, limit: number, start: number) =>
     skip: start,
   });
 
-  return follows.map((follow) => formatUser(follow.following));
+  return follows;
 };
