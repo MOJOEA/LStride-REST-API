@@ -1,10 +1,11 @@
 import { prisma } from "../lib/prisma";
+import { chatroomMemberTokensSelect, fcmTokenSelect } from "../model/fcm.model";
 
 // ฟังก์ชัน: ดึง FCM Token ทั้งหมดของผู้ใช้
 export const getFCMTokens = async (uid: string): Promise<string[]> => {
   const tokens = await prisma.fCMToken.findMany({
     where: { uid },
-    select: { fcmtoken: true }
+    select: fcmTokenSelect
   });
   return tokens.map((token) => token.fcmtoken);
 };
@@ -13,9 +14,7 @@ export const getFCMTokens = async (uid: string): Promise<string[]> => {
 export const getChatroomMemberTokens = async (chatId: string): Promise<string[]> => {
   const members = await prisma.chatMember.findMany({
     where: { chatId },
-    select: {
-      user: { select: { fcmTokens: { select: { fcmtoken: true } } 
-    }}}
+    select: chatroomMemberTokensSelect,
   });
   return members.flatMap((m) => m.user.fcmTokens.map((t) => t.fcmtoken));
 };

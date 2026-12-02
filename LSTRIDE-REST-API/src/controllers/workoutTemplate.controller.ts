@@ -1,9 +1,16 @@
 
 import { Request, Response } from "express";
+import { handleControllerError } from "../Error/workoutTemplate.controller.error";
 import { Visibility } from "@prisma/client";
 
-import { getPublicWorkoutTemplates, getMyWorkoutTemplates, getFollowingWorkoutTemplates, getWorkoutTemplateById } from "../services/workoutTemplate.service";
+import { getWorkoutTemplatesForUser, getWorkoutTemplateById } from "../services/workoutTemplate.service";
 import { createWorkoutTemplate, updateWorkoutTemplate, deleteWorkoutTemplate,} from "../services/workoutTemplate.service";
+
+
+// ฟังก์ชัน: ตรวจสอบ Visibility
+const isValidVisibility = (visibility: unknown): visibility is Visibility => {
+  return Object.values(Visibility).includes(visibility as Visibility);
+};
 
 export const getWorkoutTemplateByIdController = async (req: Request, res: Response) => {
   try {
@@ -11,7 +18,7 @@ export const getWorkoutTemplateByIdController = async (req: Request, res: Respon
     // @ts-ignore
     const result = await getWorkoutTemplateById(templateId);
 
-    return sendSuccess(res, result);
+    return res.status(200).json({ data: result });
   } catch (error) {
     return handleControllerError(res, error, "Failed to get workout template details");
   }
@@ -23,8 +30,8 @@ export const createWorkoutTemplateController = async (req: Request, res: Respons
     const userId = req.user!.id;
     const { name, description, visibility } = req.body;
 
-    if (!name) return sendError(res, 400, "name is required");
-    if (visibility && !isValidVisibility(visibility)) return sendError(res, 400, "Invalid visibility");
+    if (!name) return res.status(400).json({ message: "name is required" });
+    if (visibility && !isValidVisibility(visibility)) return res.status(400).json({ message: "Invalid visibility" });
 
     const template = await createWorkoutTemplate(userId, { name, description, visibility });
 
@@ -42,16 +49,16 @@ export const updateWorkoutTemplateController = async (req: Request, res: Respons
     const { name, description, visibility } = req.body;
 
     if ( name === undefined || description === undefined || visibility === undefined ) {
-      return sendError(res, 400, "All fields are required");
+      return res.status(400).json({ message: "All fields are required" });
     }
 
     if (visibility && !isValidVisibility(visibility)) {
-      return sendError(res, 400, "Invalid visibility");
+      return res.status(400).json({ message: "Invalid visibility" });
     }
 
-    const template = await updateWorkoutTemplate(id as string, userId, { name, description, visibility, });
+    await updateWorkoutTemplate(id as string, userId, { name, description, visibility, });
 
-    return res.status(200).json({ data: template,});
+    return res.status(200).json({ message: "Workout template updated successfully" });
   } catch (error) {
     return handleControllerError(res, error, "Failed to update workout template");
   }
@@ -63,91 +70,30 @@ export const deleteWorkoutTemplateController = async (req: Request, res: Respons
     const userId = req.user!.id;
     const { id } = req.params;
 
-    const result = await deleteWorkoutTemplate(id as string, userId);
+    await deleteWorkoutTemplate(id as string, userId);
 
-    return res.status(201).json({ data: result,});
+    return res.status(200).json({ message: "Workout template deleted successfully" });
   } catch (error) {
     return handleControllerError(res, error, "Failed to delete workout template");
   }
 };
 
-// ฟังก์ชัน: ดึง Public Workout Templates
-export const getPublicWorkoutTemplatesController = async (req: Request, res: Response) => {
+// ฟังก์ชัน: ดึง Workout Templates ตามตัวกรอง
+export const getWorkoutTemplatesController = async (req: Request, res: Response) => {
   try {
     const userId = req.user!.id;
-    const limit = getTemplateLimit(req);
-    const templates = await getPublicWorkoutTemplates(userId, limit);
+    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
+    const me = req.query.me === "true";
+    const following = req.query.following === "true";
 
-    return res.status(201).json({ data: templates,});
+    if (me && following) {
+      return res.status(400).json({ message: "me and following cannot both be true" });
+    }
+
+    const templates = await getWorkoutTemplatesForUser(userId, limit, me ? "me" : following ? "following" : "all");
+
+    return res.status(200).json({ data: templates });
   } catch (error) {
     return handleControllerError(res, error, "Failed to get workout templates");
   }
-};
-
-// ฟังก์ชัน: ดึง Workout Templates ของตัวเอง
-export const getMyWorkoutTemplatesController = async (req: Request, res: Response) => {
-  try {
-    const userId = req.user!.id;
-    const limit = getTemplateLimit(req);
-    const templates = await getMyWorkoutTemplates(userId, limit);
-
-    return res.status(201).json({ data: templates,});
-  } catch (error) {
-    return handleControllerError(res, error, "Failed to get your workout templates");
-  }
-};
-
-// ฟังก์ชัน: ดึง Workout Templates ของผู้ใช้ที่ติดตาม
-export const getFollowingWorkoutTemplatesController = async (req: Request, res: Response) => {
-  try {
-    const userId = req.user!.id;
-    const limit = getTemplateLimit(req);
-    const templates = await getFollowingWorkoutTemplates(userId, limit);
-    
-    return res.status(201).json({ data: templates, });
-  } catch (error) {
-    return handleControllerError(res, error, "Failed to get following workout templates");
-  }
-};
-
-//-----------------------------------------------------------------------------------------------------
-// ฟังก์ชัน: ส่ง Response สำเร็จ
-const sendSuccess = (res: Response, data: unknown, statusCode = 200) => {
-  return res.status(statusCode).json(data);
-};
-
-// ฟังก์ชัน: ส่ง Response Error
-const sendError = (res: Response, statusCode: number, message: string) => {
-  return res.status(statusCode).json({ message });
-};
-
-// ฟังก์ชัน: จัดการ Error ของ Workout Template
-const handleControllerError = (res: Response, error: unknown, defaultMessage: string) => {
-  console.error(error);
-
-  const errorMessage = error instanceof Error ? error.message : "";
-
-  if (errorMessage === "TEMPLATE_NOT_FOUND") {
-    return sendError(res, 404, "Workout template not found");
-  }
-
-  if (errorMessage === "FORBIDDEN") {
-    const message = defaultMessage.includes("get")
-      ? "You do not have permission to view this template"
-      : "You are not the creator of this template";
-
-    return sendError(res, 403, message);
-  }
-
-  return sendError(res, 500, defaultMessage);
-};
-
-// ฟังก์ชัน: ตรวจสอบ Visibility
-const isValidVisibility = (visibility: unknown): visibility is Visibility => {
-  return Object.values(Visibility).includes(visibility as Visibility);
-};
-
-// ฟังก์ชัน: ดึงจำนวน Template ตาม Limit
-const getTemplateLimit = (req: Request) => {
-  return Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
 };

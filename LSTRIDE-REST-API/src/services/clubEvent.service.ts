@@ -1,5 +1,7 @@
 
 import { prisma } from "../lib/prisma";
+import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
+import { clubEventPermissionInclude, type CreateClubEventData, type UpdateClubEventData, type ClubEventPermissionRecord } from "../model/clubEvent.model";
 
 // ฟังก์ชัน: ตรวจสอบวันที่กิจกรรม
 const validateScheduledAt = (scheduledAt: string) => {
@@ -13,11 +15,7 @@ const validateScheduledAt = (scheduledAt: string) => {
 };
 
 // ฟังก์ชัน: ตรวจสอบสิทธิ์จัดการกิจกรรม
-const checkClubActivityPermission = async (userId: string, activity: {
-  creatorId: string;
-  clubId: string; // เพิ่ม clubId เข้ามาใน Type
-  club: { creatorId: string };
-}) => {
+const checkClubActivityPermission = async (userId: string, activity: ClubEventPermissionRecord) => {
   if (activity.creatorId === userId || activity.club.creatorId === userId) return;
 
   const owner = await prisma.clubMember.findFirst({
@@ -51,19 +49,11 @@ export const getClubActivities = async (clubId: string, limit: number, start: nu
 };
 
 // ฟังก์ชัน: สร้างกิจกรรมของ Club
-export const createClubActivity = async (
-  userId: string,
-  clubId: string,
-  data: { description: string; scheduledAt: string }
-) => {
+export const createClubActivity = async ( userId: string, clubId: string, data: CreateClubEventData ) => {
   const club = await prisma.club.findUnique({ where: { id: clubId } });
   if (!club) throw new Error("CLUB_NOT_FOUND");
 
-  const member = await prisma.clubMember.findFirst({
-    where: { userId, clubId }
-  });
-
-  if (club.creatorId !== userId && !member) throw new Error("FORBIDDEN");
+  if (club.creatorId !== userId ) throw new Error("FORBIDDEN");
 
   return prisma.clubActivity.create({
     data: {
@@ -76,28 +66,24 @@ export const createClubActivity = async (
 };
 
 // ฟังก์ชัน: แก้ไขกิจกรรมของ Club
-export const updateClubActivity = async (
-  userId: string,
-  activityId: string,
-  data: { description?: string; scheduledAt?: string }
-) => {
+export const updateClubActivity = async ( userId: string, activityId: string, data: UpdateClubEventData ) => {
   const activity = await prisma.clubActivity.findUnique({
     where: { id: activityId },
-    include: { club: { select: { creatorId: true } } }
+    include: clubEventPermissionInclude,
   });
 
   if (!activity) throw new Error("CLUB_ACTIVITY_NOT_FOUND");
 
   await checkClubActivityPermission(userId, activity);
 
+  const updateData = omitNoUpdateValues({
+    description: data.description,
+    scheduledAt: data.scheduledAt?.trim() ? validateScheduledAt(data.scheduledAt) : undefined,
+  });
+
   return prisma.clubActivity.update({
     where: { id: activityId },
-    data: {
-      ...(data.description !== undefined && { description: data.description }),
-      ...(data.scheduledAt !== undefined && {
-        scheduledAt: validateScheduledAt(data.scheduledAt)
-      })
-    }
+    data: updateData,
   });
 }
 
@@ -105,7 +91,7 @@ export const updateClubActivity = async (
 export const deleteClubActivity = async (userId: string, activityId: string) => {
   const activity = await prisma.clubActivity.findUnique({
     where: { id: activityId },
-    include: { club: { select: { creatorId: true } } }
+    include: clubEventPermissionInclude,
   });
 
   if (!activity) throw new Error("CLUB_ACTIVITY_NOT_FOUND");

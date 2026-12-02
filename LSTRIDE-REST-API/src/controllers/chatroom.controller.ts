@@ -14,7 +14,6 @@ export const getChatroomsController = async (req: Request, res: Response) => {
     const chatrooms = await getChatrooms(userId as string, limit, start, name);
 
     return res.status(200).json({
-      success: true,
       data: chatrooms,
     });
   } catch (error) {

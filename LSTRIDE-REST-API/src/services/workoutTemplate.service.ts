@@ -1,44 +1,8 @@
 
 import { Visibility, Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma";
-
-const creatorSelect = {
-  id: true,
-  name: true,
-  email: true,
-  profileImage: true,
-} satisfies Prisma.UserSelect;
-
-const templateSelect = {
-  id: true,
-  name: true,
-  description: true,
-  visibility: true,
-  createdAt: true,
-  updatedAt: true,
-  creator: { select: creatorSelect },
-} satisfies Prisma.WorkoutTemplateSelect;
-
-const exerciseSelect = {
-  id: true,
-  name: true,
-  level: true,
-  category: true,
-  primaryMuscles: true,
-  images: true,
-} satisfies Prisma.ExerciseSelect;
-
-const detailInclude = {
-  exercise: { select: exerciseSelect },
-} satisfies Prisma.WorkoutTemplateDetailInclude;
-
-const templateGetSelect = {
-  ...templateSelect,
-  details: {
-    select: { exercise: { select: { images: true } } },
-    orderBy: { id: "asc" },
-  },
-};
+import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
+import { workoutTemplateExerciseInclude, workoutTemplateListSelect, workoutTemplateSelect as templateSelect, type CreateWorkoutTemplateData, type UpdateWorkoutTemplateData } from "../model/workoutTemplate.model";
 
 // ฟังก์ชัน: เพิ่มข้อมูลสรุปของตารางฝึก
 const addTemplateInfo = (template: any) => {
@@ -46,7 +10,6 @@ const addTemplateInfo = (template: any) => {
   return {
     ...data,
     exerciseCount: details.length,
-    firstExerciseImage: details[0]?.exercise.images[0] ?? null,
   };
 };
 
@@ -65,7 +28,7 @@ const getWorkoutTemplates = async (where: Prisma.WorkoutTemplateWhereInput, limi
     orderBy: { createdAt: "desc" },
     take: limit,
     // @ts-ignore
-    select: templateGetSelect,
+    select: workoutTemplateListSelect,
   });
 
   return templates.map(addTemplateInfo);
@@ -81,11 +44,7 @@ export const getWorkoutTemplateById = async (templateId: string) => {
     prisma.workoutTemplateDetail.findMany({
       where: { templateId },
       orderBy: { id: "asc" },
-      include: {
-        exercise: {
-          select: { name: true, images: true },
-        },
-      },
+      include: workoutTemplateExerciseInclude
     }),
   ]);
 
@@ -95,24 +54,15 @@ export const getWorkoutTemplateById = async (templateId: string) => {
     template: {
       ...template,
       exerciseCount: exercise.length,
-      firstExerciseImage: exercise[0]?.exercise.images[0] ?? null,
     },
     exercise: exercise.map(({ exercise: data, ...detail }) => ({
       ...detail,
-      exerciseName: data.name,
-      images: data.images,
+      ...data,
     })),
   };
 };
 
-export const createWorkoutTemplate = async (
-  creatorId: string,
-  data: {
-    name: string;
-    description?: string;
-    visibility?: Visibility;
-  }
-) => {
+export const createWorkoutTemplate = async ( creatorId: string, data: CreateWorkoutTemplateData) => {
   return prisma.workoutTemplate.create({
     // @ts-ignore
     data: {
@@ -125,24 +75,12 @@ export const createWorkoutTemplate = async (
   });
 };
 
-export const updateWorkoutTemplate = async (
-  id: string,
-  creatorId: string,
-  data: {
-    name: string;
-    description: string;
-    visibility: Visibility;
-  }
-) => {
+export const updateWorkoutTemplate = async ( id: string, creatorId: string, data: UpdateWorkoutTemplateData) => {
   await verifyTemplateOwner(id, creatorId);
 
   return prisma.workoutTemplate.update({
     where: { id },
-    data: {
-      ...(data.name.trim() && { name: data.name }),
-      ...(data.description.trim() && { description: data.description }),
-      ...(data.visibility && { visibility: data.visibility }),
-    },
+    data: omitNoUpdateValues(data),
     select: templateSelect,
   });
 };
@@ -154,40 +92,25 @@ export const deleteWorkoutTemplate = async (id: string, creatorId: string) => {
   return { message: "Workout template deleted successfully" };
 };
 
-export const getPublicWorkoutTemplates = async (userId: string, limit: number) => {
-  const follows = await prisma.follow.findMany({
-    where: { followerId: userId },
-    select: { followingId: true },
-  });
+export const getWorkoutTemplatesForUser = async ( userId: string, limit: number, filter: "all" | "me" | "following") => {
+  if (filter === "me") {
+    return getWorkoutTemplates({ creatorId: userId }, limit);
+  }
 
-  const followingIds = follows.map((follow) => follow.followingId);
+  if (filter === "following") {
+    const follows = await prisma.follow.findMany({
+      where: { followerId: userId },
+      select: { followingId: true },
+    });
+    const followingIds = follows.map((follow) => follow.followingId);
 
-  return getWorkoutTemplates({
-    creatorId: { not: userId },
-    OR: [
-      { visibility: Visibility.PUBLIC },
-      {
-        visibility: Visibility.FOLLOWERS_ONLY,
-        creatorId: { in: followingIds },
-      },
-    ],
-  }, limit);
-};
-
-export const getMyWorkoutTemplates = async (creatorId: string, limit: number) => {
-  return getWorkoutTemplates({ creatorId }, limit);
-};
-
-export const getFollowingWorkoutTemplates = async (userId: string, limit: number) => {
-  const follows = await prisma.follow.findMany({
-    where: { followerId: userId },
-    select: { followingId: true },
-  });
-
-  const followingIds = follows.map((follow) => follow.followingId);
+    return getWorkoutTemplates({
+      creatorId: { in: followingIds },
+      visibility: { not: Visibility.PRIVATE },
+    }, limit);
+  }
 
   return getWorkoutTemplates({
-    creatorId: { in: followingIds },
-    visibility: Visibility.FOLLOWERS_ONLY,
+    visibility: { not: Visibility.PRIVATE },
   }, limit);
 };

@@ -1,6 +1,7 @@
 
 import { ClubMemberHistoryAction } from "@prisma/client";
 import { prisma } from "../lib/prisma";
+import { clubMemberHistorySelect } from "../model/clubMember.model";
 
 const MAX_MEMBERS = 100;
 
@@ -93,7 +94,7 @@ export const getClubMemberHistory = async (clubId: string, userId: string, limit
     orderBy: { createdAt: "desc" },
     skip: start,
     take: limit,
-    select: { id: true, clubId: true, userId: true, action: true, createdAt: true },
+    select: clubMemberHistorySelect,
   });
 };
 

@@ -1,0 +1,11 @@
+# Report API
+
+Base URL: `http://localhost:3000` · ต้องใช้ Bearer token.
+
+| Method | Path ที่เรียก | ใช้ทำอะไร | Query / Path | Body | สำเร็จ |
+|---|---|---|---|---|---|
+| `GET` | `/api/report` | ดึงรายการ report ใหม่ไปเก่า | `limit` default 20 (1–100), `start` default 0 | ไม่มี | `200` `{ "data": [...] }` |
+| `POST` | `/api/report/:pid` | รายงานโพสต์ | `pid` = post ID | JSON `{ "reason":"เหตุผล" }` | `201` `{ "message":"Report submitted successfully" }` |
+| `DELETE` | `/api/report/:rid` | ลบ report | `rid` = report ID | ไม่มี | `200` `{ "message":"Report deleted successfully" }` |
+
+ตัวอย่างเต็ม: `POST http://localhost:3000/api/report/<post-id>` พร้อม reason. ไม่พบโพสต์/report จะส่ง error.

@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { saveChatMessage } from "../utils/firebase/managefirestore";
 import { sendChatNotification } from "../utils/firebase/subscribeFromTopic";
 import { getMe } from "../services/user.service";
+import { updateChatroomLastMessage } from "../services/chatroom.service";
 
 export const handleSendMessageRequest = async (req: Request, res: Response) => {
   const { text, imageUrl } = req.body;
@@ -11,15 +12,13 @@ export const handleSendMessageRequest = async (req: Request, res: Response) => {
   // 1. เช็กข้อมูลเบื้องต้นก่อนยิง Database (Fail Fast - เร็วที่สุด)
   if (!chatId || !userId) {
     return res.status(400).json({
-      success: false,
-      error: "ข้อมูลห้องแชทหรือผู้ใช้งานไม่ถูกต้อง",
+      message: "ข้อมูลห้องแชทหรือผู้ใช้งานไม่ถูกต้อง",
     });
   }
 
   if (!text?.trim() && !imageUrl?.trim()) {
     return res.status(400).json({
-      success: false,
-      error: "กรุณาระบุข้อความหรือรูปภาพ",
+      message: "กรุณาระบุข้อความหรือรูปภาพ",
     });
   }
 
@@ -28,8 +27,7 @@ export const handleSendMessageRequest = async (req: Request, res: Response) => {
     const user = await getMe(userId);
     if (!user) {
       return res.status(404).json({
-        success: false,
-        error: "ไม่พบข้อมูลผู้ใช้งาน",
+        message: "ไม่พบข้อมูลผู้ใช้งาน",
       });
     }
 
@@ -37,14 +35,19 @@ export const handleSendMessageRequest = async (req: Request, res: Response) => {
     const senderName = user.name;
     const senderAvatar = user.profileImage || "";
 
-    // 3. บันทึกข้อความลง Firestore (ขั้นตอนนี้ต้องรอเพื่อให้ได้ messageId)
-    const messageId = await saveChatMessage(
+    // 3. บันทึกข้อความลง Firestore ก่อนอัปเดตข้อความล่าสุดในห้อง
+    await saveChatMessage(
       chatId as string,
       senderId,
       senderName,
       senderAvatar,
       text || "",
       imageUrl || null
+    );
+
+    await updateChatroomLastMessage(
+      chatId as string,
+      text?.trim() || "ส่งรูปภาพ"
     );
 
     // 4. ยิงแจ้งเตือนแบบไม่ต้องรอ (Fire-and-Forget) ลดเวลาโหลดฝั่งแอปได้ 100-300ms
@@ -55,16 +58,12 @@ export const handleSendMessageRequest = async (req: Request, res: Response) => {
       }
     );
 
-    // 5. ตอบกลับ Client ทันทีที่บันทึกลง Firestore เสร็จ
-    return res.status(200).json({
-      success: true,
-      messageId,
-    });
+    // 5. ตอบกลับเมื่อบันทึกข้อความและอัปเดต lastMessage สำเร็จแล้ว
+    return res.status(200).json({ message: "Message sent successfully" });
   } catch (error: any) {
     console.error("ส่งข้อความไม่สำเร็จ:", error);
     return res.status(500).json({
-      success: false,
-      error: error.message || "เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์",
+      message: error.message || "เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์",
     });
   }
 };

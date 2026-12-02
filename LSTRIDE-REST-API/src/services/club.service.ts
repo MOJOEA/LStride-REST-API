@@ -1,5 +1,7 @@
-import { randomUUID } from "crypto";
 import { prisma } from "../lib/prisma";
+import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
+import type { CreateClubData, UpdateClubData } from "../model/club.model";
+import { clubSelect, clubSummarySelect } from "../model/club.model";
 
 // ฟังก์ชัน: ตรวจสอบเจ้าของคลับ
 const checkClubOwner = async (clubId: string, userId: string) => {
@@ -9,13 +11,7 @@ const checkClubOwner = async (clubId: string, userId: string) => {
 };
 
 // ฟังก์ชัน: สร้างคลับ
-export const createClub = async (creatorId: string, data: {
-  name: string;
-  description?: string;
-  joinPolicy?: "OPEN" | "INVITE_ONLY";
-  profileImage?: string;
-  bannerImage?: string;
-}) => prisma.$transaction(async (tx) => {
+export const createClub = async (creatorId: string, data: CreateClubData) => prisma.$transaction(async (tx) => {
   const club = await tx.club.create({
     // @ts-ignore
     data: { creatorId, name: data.name, description: data.description, joinPolicy: data.joinPolicy ?? "OPEN", profileImage: data.profileImage, bannerImage: data.bannerImage },
@@ -26,24 +22,10 @@ export const createClub = async (creatorId: string, data: {
 
 
 // ฟังก์ชัน: แก้ไขคลับ
-export const updateClub = async (
-  clubId: string,
-  userId: string,
-  data: {
-    name?: string | null;
-    description?: string | null;
-    joinPolicy?: "OPEN" | "INVITE_ONLY" | null;
-    profileImage?: string | null;
-    bannerImage?: string | null;
-  }
-) => {
+export const updateClub = async ( clubId: string, userId: string, data: UpdateClubData) => {
   await checkClubOwner(clubId, userId);
 
-  const updateData = Object.fromEntries(
-    Object.entries(data).filter(
-      ([, value]) => value !== undefined && value !== null && value !== ""
-    )
-  );
+  const updateData = omitNoUpdateValues(data);
 
   return prisma.club.update({
     where: { id: clubId },
@@ -58,19 +40,16 @@ export const deleteClub = async (clubId: string, userId: string) => {
 };
 
 // ฟังก์ชัน: ดึงรายการคลับ
-export const getClubs = async (limit: number, start: number, name?: string) => {
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
+export const getClubs = async (limit: number, start: number, name?: string, memberUserId?: string) => {
   return prisma.club.findMany({
-    where: name ? { name: { contains: name, mode: "insensitive" } } : undefined,
+    where: {
+      ...(name ? { name: { contains: name, mode: "insensitive" } } : {}),
+      ...(memberUserId ? { members: { some: { userId: memberUserId } } } : {}),
+    },
     skip: start,
     take: limit,
     orderBy: { createdAt: "desc" },
-    select: {
-      id: true, name: true, description: true, profileImage: true, bannerImage: true,
-      creator: { select: { id: true, name: true, profileImage: true } },
-      _count: { select: { members: true } },
-    },
+    select: clubSummarySelect,
   });
 };
 
@@ -78,14 +57,7 @@ export const getClubs = async (limit: number, start: number, name?: string) => {
 export const getClubById = async (clubId: string, userId: string) => {
   const club = await prisma.club.findUnique({
     where: { id: clubId },
-    select: {
-      id: true, creatorId: true, name: true, description: true, bannerImage: true, profileImage: true, joinPolicy: true, createdAt: true, updatedAt: true,
-      creator: { select: { id: true, name: true, profileImage: true } },
-      _count: { select: { members: true } },
-      activities: {
-        orderBy: { scheduledAt: "asc" },
-      },
-    },
+    select: clubSelect,
   });
 
   if (!club) throw new Error("Club not found");
@@ -93,10 +65,11 @@ export const getClubById = async (clubId: string, userId: string) => {
   const isOwner = club.creatorId === userId;
   const member = await prisma.clubMember.findUnique({
     where: { userId_clubId: { userId, clubId } },
-    select: { id: true },
+    select:{ id: true },
   });
 
-  if (isOwner || !!member) return club;
+  const memberthis = isOwner ? null : !!member;
+  if (isOwner || !!member) return { ...club, memberthis };
   const { activities, ...clubWithoutActivities } = club;
-  return clubWithoutActivities;
+  return { ...clubWithoutActivities, memberthis };
 };

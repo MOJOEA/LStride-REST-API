@@ -86,10 +86,12 @@ model Like {
   id        String   @id @default(cuid())
   userId    String
   postId    String
-  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, postId])
   @@index([postId])
@@ -101,11 +103,12 @@ model Comment {
   userId    String
   postId    String
   content   String
-  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([postId])
   @@index([userId])
@@ -118,6 +121,7 @@ model Follow {
   followingId String
 
   createdAt   DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   follower  User @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
   following User @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
@@ -133,9 +137,9 @@ model Report {
   postId     String
   reason     String
   status     ReportStatus @default(PENDING)
-  reviewedAt DateTime?
 
   createdAt  DateTime     @default(now())
+  updatedAt DateTime @updatedAt
 
   post       Post         @relation(fields: [postId], references: [id], onDelete: Cascade)
   reporter   User         @relation(fields: [reporterId], references: [id], onDelete: Cascade)
@@ -174,7 +178,9 @@ model ClubMember {
   userId   String
   clubId   String
   role     ClubRole @default(MEMBER)
+
   joinedAt DateTime @default(now())
+
   club     Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -189,7 +195,10 @@ model ClubActivity {
   clubId      String
   description String
   scheduledAt DateTime
+
   createdAt   DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   club        Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
   creator     User     @relation("ClubActivityCreator", fields: [creatorId], references: [id], onDelete: Cascade)
 
@@ -203,6 +212,7 @@ model ClubMemberHistory {
   clubId    String
   userId    String
   action    ClubMemberHistoryAction
+
   createdAt DateTime                @default(now())
 
   club Club @relation(fields: [clubId], references: [id], onDelete: Cascade)
@@ -221,6 +231,7 @@ model Chatroom {
   targetId2   String?
   clubId      String?  @unique
   lastMessage String?  @db.Text
+
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -236,6 +247,7 @@ model ChatMember {
   id        String   @id @default(cuid())
   chatId    String   @map("chat_id")
   uid       String
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -260,11 +272,11 @@ model Exercise {
   category         String
   images           String[]
 
-  templateDetails WorkoutTemplateDetail[]
-  activityHistories ActivityHistory[]
-
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  templateDetails WorkoutTemplateDetail[]
+  activityHistories ActivityHistory[]
 
   @@index([name])
   @@index([level])
@@ -279,8 +291,10 @@ model WorkoutTemplate {
   name        String
   description String?
   visibility  Visibility              @default(PRIVATE)
+
   createdAt   DateTime                @default(now())
   updatedAt   DateTime                @updatedAt
+
   posts       Post[]
   savedBy     SavedTemplate[]
   details     WorkoutTemplateDetail[]
@@ -299,6 +313,9 @@ model WorkoutTemplateDetail {
   reps       Int
   weight     Float?
 
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+
   exercise Exercise        @relation(fields: [exerciseId], references: [id])
   template WorkoutTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
 
@@ -312,7 +329,9 @@ model SavedTemplate {
   id         String          @id @default(cuid())
   templateId String
   userId     String
+
   createdAt  DateTime        @default(now())
+
   template   WorkoutTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
   user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -328,6 +347,7 @@ model ActivityHistory {
   sets       Int
   reps       Int
   weight     Float?
+
   createdAt  DateTime @default(now())
 
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -345,7 +365,10 @@ model BodyProgress {
   weight     Float?
   height     Float?
   photo      String?
+
   recordedAt DateTime @default(now())
+  updatedAt   DateTime                @updatedAt
+
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
@@ -359,9 +382,10 @@ model Notification {
   clubId     String?
   userId     String?
   type       NotificationType
-  data       Json?
-  createdAt  DateTime         @default(now())
   readAt     DateTime?
+
+  createdAt  DateTime         @default(now())
+
   club       Club?            @relation(fields: [clubId], references: [id], onDelete: Cascade)
   receiver   User             @relation("NotificationReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
 
