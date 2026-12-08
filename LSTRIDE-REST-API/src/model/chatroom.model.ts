@@ -6,8 +6,11 @@ export const chatroomListInclude = {
   members: {
     select: {
       uid: true,
-      user: { select: { id: true, name: true, profileImage: true } },
-    },
+      user: { select: { 
+        id: true, 
+        name: true, 
+        profileImage: true 
+    }},},
   },
   club: { select: { id: true, name: true, profileImage: true } },
 } satisfies Prisma.ChatroomInclude;

@@ -1,21 +1,5 @@
 import { prisma } from "../lib/prisma";
-import { savedTemplateListSelect } from "../model/savedtemplate.model";
-
-// ฟังก์ชัน: จัดรูปแบบข้อมูล Template ที่บันทึกไว้
-const formatSavedTemplate = (savedTemplate: any) => {
-  const { templateId, template } = savedTemplate;
-
-  return {
-    id: templateId,
-    name: template.name,
-    description: template.description,
-    visibility: template.visibility,
-    createdAt: template.createdAt,
-    updatedAt: template.updatedAt,
-    creator: template.creator,
-    exerciseCount: template._count.details,
-  };
-};
+import { formatSavedTemplate, savedTemplateListSelect } from "../model/savedtemplate.model";
 
 // ฟังก์ชัน: ดึง Templates ที่ผู้ใช้บันทึกไว้
 export const getSavedTemplates = async ( userId: string, limit: number, start: number) => {

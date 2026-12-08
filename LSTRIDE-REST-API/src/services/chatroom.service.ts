@@ -45,7 +45,7 @@ export const updateChatroomLastMessage = async (chatId: string, lastMessage: str
 };
 
 // ฟังก์ชัน: สร้างหรือค้นหาห้องแชทเดี่ยว
-export const getOrCreatePrivateChat = async (tid1: string, tid2: string) => {
+export const CreatePrivateChat = async (tid1: string, tid2: string) => {
   const [targetId1, targetId2] = [tid1, tid2].sort() as RequiredPrivateChatFields;
   const chat = await prisma.chatroom.upsert({
     where: {
@@ -66,7 +66,7 @@ export const getOrCreatePrivateChat = async (tid1: string, tid2: string) => {
 };
 
 // ฟังก์ชัน: สร้างหรือค้นหาห้องแชทคลับ
-export const getOrCreateClubChat = async (...[clubId, ownerId]: ClubChatArgs) => {
+export const CreateClubChat = async (...[clubId, ownerId]: ClubChatArgs) => {
   const chat = await prisma.chatroom.upsert({
     where: { clubId },
     update: {},
@@ -110,53 +110,39 @@ export const getChatrooms = async (...[uid, limit, start, name]: GetChatroomsArg
   });
 
   const followingIds = new Set(following.map((follow) => follow.followingId));
-
+  // @ts-ignore
   const results: ChatroomListItem[] = chatrooms.flatMap((chatroom) => {
-    const chatroomSummary = {
-      id: chatroom.id,
-      type: chatroom.type,
-      targetId1: chatroom.targetId1,
-      targetId2: chatroom.targetId2,
-      clubId: chatroom.clubId,
-      lastMessage: chatroom.lastMessage,
-      createdAt: chatroom.createdAt,
-      updatedAt: chatroom.updatedAt,
-    };
+    const chatroomSummary = {...chatroom};
 
     if (chatroom.type === "single") {
       const otherMember = chatroom.members.find((member) => member.uid !== uid);
 
       if (!otherMember) return [];
-
       if (!followingIds.has(otherMember.uid) && chatroom.lastMessage === null) {
         return [];
       }
 
       return [
         {
+          id: chatroomSummary.id,
           name: otherMember.user.name,
           profileImage: otherMember.user.profileImage,
-          chatroom: chatroomSummary,
+          lastMessage: chatroomSummary.lastMessage,
         },
       ];
     }
 
     if (!chatroom.club) return [];
-
     return [
       {
+        id: chatroomSummary.id,
         name: chatroom.club.name,
         profileImage: chatroom.club.profileImage,
-        chatroom: chatroomSummary,
+        lastMessage: chatroomSummary.lastMessage,
       },
     ];
   });
 
-  const filtered = name
-    ? results.filter((item) =>
-        item.name.toLowerCase().includes(name.toLowerCase())
-      )
-    : results;
-
+  const filtered = name ? results.filter((item) => item.name.toLowerCase().includes(name.toLowerCase())) : results;
   return filtered.slice(start, start + limit);
 };

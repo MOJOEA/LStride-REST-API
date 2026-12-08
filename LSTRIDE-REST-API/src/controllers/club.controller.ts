@@ -2,7 +2,7 @@
 import { Request, Response } from "express";
 import { handleClubError } from "../Error/club.controller.error";
 import { createClub, updateClub, deleteClub, getClubs, getClubById } from "../services/club.service";
-import { getClubChatId, getOrCreateClubChat } from "../services/chatroom.service";
+import { getClubChatId, CreateClubChat } from "../services/chatroom.service";
 import { getChatroomMemberTokens } from "../services/fcm.service";
 import { createGroupChatroom, deleteFirestoreChatroom } from "../utils/firebase/managefirestore";
 import { handleJoinChatroom, handleRemoveAllFromChatroom } from "../utils/firebase/subscribeFromTopic";
@@ -28,7 +28,7 @@ export const createClubController = async (req: Request, res: Response) => {
 
     // @ts-ignore
     const club = await createClub(userId, { name, description, joinPolicy, profileImage, bannerImage });
-    const chatId = await getOrCreateClubChat(club.id, userId);
+    const chatId = await CreateClubChat(club.id, userId);
 
     await Promise.all([
       createGroupChatroom(chatId, userId),
