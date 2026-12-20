@@ -21,13 +21,6 @@ export const saveTemplate = async (userId: string, templateId: string) => {
   });
   if (!template) throw new Error("TEMPLATE_NOT_FOUND");
 
-  const existing = await prisma.savedTemplate.findUnique({
-    where: {
-      userId_templateId: { userId, templateId },
-    },
-  });
-  if (existing) throw new Error("TEMPLATE_ALREADY_SAVED");
-
   return prisma.savedTemplate.create({
     data: { userId, templateId },
   });

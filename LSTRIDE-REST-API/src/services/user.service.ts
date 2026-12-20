@@ -2,12 +2,12 @@
 import { prisma } from "../lib/prisma";
 import { hashPassword, comparePassword } from "../utils/password";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
-import { formatUser, userSummarySelect, userMeSelect, userFollowIdSelect, updatedUserProfileSelect, userPasswordSelect, userProfileSelect as userSelect, type UpdateProfileData, type UserListOptions } from "../model/user.model";
+import { formatUser, userSummarySelect, userPasswordSelect, userProfileSelect as userSelect, type UpdateProfileData, type UserListOptions } from "../model/user.model";
 
 export const getMe = async (userId: string) => {
   return prisma.user.findUnique({
     where: { id: userId },
-    select: userMeSelect,
+    select: userSummarySelect,
   });
 };
 
@@ -29,7 +29,7 @@ export const updateProfile = async ( userId: string, data: UpdateProfileData, cu
   return prisma.user.update({
     where: { id: userId },
     data: omitNoUpdateValues({ ...data, profileImage, password: hashedPassword }),
-    select: updatedUserProfileSelect,
+    select: userSelect,
   });
 };
 
@@ -65,7 +65,7 @@ export const getUserById = async (uid: string, currentUserId: string) => {
     ? null
     : !!(await prisma.follow.findUnique({
         where: { followerId_followingId: { followerId: currentUserId, followingId: uid } },
-        select: userFollowIdSelect,
+        select: userSummarySelect,
       }));
 
   return { ...formatUser(user), followthis };

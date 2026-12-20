@@ -9,6 +9,7 @@ export const exerciseSummarySelect = {
   category: true,
   images: true,
 } as const;
+
 export const exerciseDetailSelect = {
   id: true,
   name: true,
@@ -22,6 +23,7 @@ export const exerciseDetailSelect = {
   category: true,
   images: true,
 } satisfies Prisma.ExerciseSelect;
+
 // datatypeModel
 export type ExerciseQuery = {
   name?: string;

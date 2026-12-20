@@ -3,6 +3,7 @@ import { ClubMemberHistoryAction } from "@prisma/client";
 import { prisma } from "../lib/prisma";
 import { clubMemberHistorySelect } from "../model/clubMember.model";
 import { clubOwnerSelect } from "../model/club.model";
+import { userSummarySelect } from "../model/user.model";
 
 const MAX_MEMBERS = 100;
 
@@ -17,6 +18,14 @@ const checkMemberLimit = async (tx: any, clubId: string) => {
   if (await tx.clubMember.count({ where: { clubId } }) >= MAX_MEMBERS) {
     throw new Error("CLUB_FULL");
   }
+};
+
+// ดูรายชื่อสมาชิกคลับ
+export const getClubMembers = async (clubId: string) => {
+  return prisma.user.findMany({
+    where: { clubMembers: { some: { clubId } } },
+    select: userSummarySelect,
+  });
 };
 
 // สมัครเข้าร่วมคลับ

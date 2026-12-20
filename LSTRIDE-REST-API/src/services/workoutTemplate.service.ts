@@ -57,8 +57,7 @@ export const getWorkoutTemplateById = async (templateId: string) => {
       exerciseCount: exercise.length,
     },
     exercise: exercise.map(({ exercise: data, ...detail }) => ({
-      ...detail,
-      ...data,
+      ...detail, ...data,
     })),
   };
 };

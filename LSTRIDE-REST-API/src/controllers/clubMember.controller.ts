@@ -1,11 +1,12 @@
 
 import { Request, Response } from "express";
-import { joinClub, leaveClub, kickMember, getClubMemberHistory, inviteMember } from "../services/clubMember.service";
+import { joinClub, leaveClub, kickMember, getClubMemberHistory, getClubMembers, inviteMember } from "../services/clubMember.service";
 import { getClubChatId } from "../services/chatroom.service";
 import { deleteChatMember, createChatMember } from "../services/chatmember.service";
 import { deleteFirestoreChatroom, addFirestoreChatroomMember, removeFirestoreChatroomMember } from "../utils/firebase/managefirestore";
 import { handleLeaveChatroom, handleJoinChatroom } from "../utils/firebase/subscribeFromTopic";
 import { handleClubMemberError } from "../Error/clubMember.error";
+import { getPagination } from "../utils/pagination";
 
 // สมัครเข้าร่วมคลับ
 export const joinClubController = async (req: Request, res: Response) => {
@@ -100,8 +101,7 @@ export const getClubMemberHistoryController = async (req: Request, res: Response
   try {
     const userId = req.user!.id;
     const { clubId } = req.params;
-    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
-    const start = Math.max(Number(req.query.start) || 0, 0);
+    const { limit, start } = getPagination(req.query);
 
     const history = await getClubMemberHistory(
       // @ts-ignore
@@ -111,6 +111,16 @@ export const getClubMemberHistoryController = async (req: Request, res: Response
     return res.status(200).json({ data: { history, limit, start } });
   } catch (error: any) {
     return handleClubMemberError(res, error, "getClubMemberHistoryController");
+  }
+};
+
+// ดูรายชื่อสมาชิกคลับ
+export const getClubMembersController = async (req: Request, res: Response) => {
+  try {
+    const members = await getClubMembers(req.params.cid as string);
+    return res.status(200).json({ data: members });
+  } catch (error: any) {
+    return handleClubMemberError(res, error, "getClubMembersController");
   }
 };
 

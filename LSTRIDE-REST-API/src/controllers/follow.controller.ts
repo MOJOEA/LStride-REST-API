@@ -5,6 +5,7 @@ import { getFollowers, getFollowing, followUser, unfollowUser } from "../service
 import { CreatePrivateChat, getPrivateChatId } from "../services/chatroom.service";
 import { handleJoinChatroom, handleLeaveChatroom } from "../utils/firebase/subscribeFromTopic";
 import { createSingleChatroom } from "../utils/firebase/managefirestore";
+import { getPagination } from "../utils/pagination";
 
 // ฟังก์ชัน: ติดตามผู้ใช้
 export const followUserController = async (req: Request, res: Response) => {
@@ -53,8 +54,7 @@ export const unfollowUserController = async (req: Request, res: Response) => {
 export const getFollowersController = async (req: Request, res: Response) => {
   try {
     const { uid } = req.params;
-    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
-    const start = Math.max(Number(req.query.start) || 0, 0);
+    const { limit, start } = getPagination(req.query);
 
     await getFollowers(uid as string, limit, start);
 
@@ -68,8 +68,7 @@ export const getFollowersController = async (req: Request, res: Response) => {
 export const getFollowingController = async (req: Request, res: Response) => {
   try {
     const { uid } = req.params;
-    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
-    const start = Math.max(Number(req.query.start) || 0, 0);
+    const { limit, start } = getPagination(req.query);
 
     await getFollowing(uid as string, limit, start);
 

@@ -6,6 +6,7 @@ import { getClubChatId, CreateClubChat } from "../services/chatroom.service";
 import { getChatroomMemberTokens } from "../services/fcm.service";
 import { createGroupChatroom, deleteFirestoreChatroom } from "../utils/firebase/managefirestore";
 import { handleJoinChatroom, handleRemoveAllFromChatroom } from "../utils/firebase/subscribeFromTopic";
+import { getPagination } from "../utils/pagination";
 
 // ฟังก์ชัน: ดึง Path รูปภาพ
 const getImagePath = ( files: { [fieldname: string]: Express.Multer.File[] } | undefined, fieldname: string, folder: string, currentPath?: string) => {
@@ -102,8 +103,7 @@ export const deleteClubController = async (req: Request, res: Response) => {
 // ฟังก์ชัน: ดึงรายการ Club
 export const getClubsController = async (req: Request, res: Response) => {
   try {
-    const limit = Math.min(Math.max(Number(req.query.limit) || 10, 1), 100);
-    const start = Math.max(Number(req.query.start) || 0, 0);
+    const { limit, start } = getPagination(req.query, { defaultLimit: 10 });
     const name = typeof req.query.name === "string" ? req.query.name : undefined;
     const me = req.query.me === "true";
     const userId = me ? req.user!.id : undefined;

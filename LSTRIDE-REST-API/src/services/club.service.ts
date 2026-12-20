@@ -14,7 +14,7 @@ const checkClubOwner = async (clubId: string, userId: string) => {
 export const createClub = async (creatorId: string, data: CreateClubData) => prisma.$transaction(async (tx) => {
   const club = await tx.club.create({
     // @ts-ignore
-    data: { creatorId, name: data.name, description: data.description, joinPolicy: data.joinPolicy ?? "OPEN", profileImage: data.profileImage, bannerImage: data.bannerImage },
+    data: { creatorId, ...data },
   });
   await tx.clubMember.create({ data: { userId: creatorId, clubId: club.id, role: "OWNER" } });
   return club;

@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { userSummarySelect } from "./user.model";
+import { workoutTemplateSelect } from "./workoutTemplate.model";
 
 // SelectModel
 export const postSelect = {
@@ -9,25 +10,19 @@ export const postSelect = {
   title: true,
   content: true,
   images: true,
-  workoutTemplateId: true,
   createdAt: true,
   updatedAt: true,
   creator: { select: userSummarySelect },
+  workoutTemplate: { select: workoutTemplateSelect },
   _count: { select: { likes: true } },
 } satisfies Prisma.PostSelect;
 
-export const postsByUserSelect = {
-  ...postSelect,
-  _count: { select: { likes: true, comments: true } },
-} satisfies Prisma.PostSelect;
 export const postLikeIdSelect = { id: true } satisfies Prisma.LikeSelect;
-export const postListWithCurrentUserLikeSelect = (userId: string) => ({
+
+export const postListSelect = (userId?: string, byUser = false) => ({
   ...postSelect,
-  likes: { where: { userId }, select: { userId: true } },
-}) satisfies Prisma.PostSelect;
-export const postsByUserWithCurrentUserLikeSelect = (userId: string) => ({
-  ...postsByUserSelect,
-  likes: { where: { userId }, select: { userId: true } },
+  _count: { select: { likes: true, ...(byUser && { comments: true }) } },
+  ...(userId && { likes: { where: { userId }, select: { userId: true } } }),
 }) satisfies Prisma.PostSelect;
 
 // datatypeModel

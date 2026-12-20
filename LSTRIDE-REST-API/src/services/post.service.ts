@@ -1,7 +1,7 @@
 
 import { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma";
-import { postSelect, postLikeIdSelect, postsByUserSelect, postListWithCurrentUserLikeSelect, postsByUserWithCurrentUserLikeSelect, type CreatePostData, type UpdatePostData } from "../model/post.model";
+import { postSelect, postLikeIdSelect, postListSelect, type CreatePostData, type UpdatePostData } from "../model/post.model";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
 
 // ฟังก์ชัน: ดึงรายการโพสต์
@@ -14,18 +14,12 @@ export const getPosts = async ( myid: string | undefined, limit: number, start: 
     skip: start,
     take: limit,
     orderBy: { createdAt: "desc" },
-    select: myid
-      ? (uid ? postsByUserWithCurrentUserLikeSelect(myid) : postListWithCurrentUserLikeSelect(myid))
-      : (uid ? postsByUserSelect : postSelect),
+    select: postListSelect(myid, Boolean(uid)),
   });
 
   return posts.map((post) => {
-    if ("likes" in post) {
-      const { likes, ...postData } = post;
-      return { ...postData, likethis: Array.isArray(likes) && Boolean(likes.length) };
-    }
-
-    return { ...post, likethis: false };
+    const { likes, ...postData } = post;
+    return { ...postData, likethis: Array.isArray(likes) && Boolean(likes.length) };
   });
 };
 
@@ -62,14 +56,7 @@ export const deletePost = async (postId: string, userId: string, isAdmin: boolea
 // ฟังก์ชัน: สร้างโพสต์
 export const createPost = async (data: CreatePostData) => {
   return prisma.post.create({
-    data: {
-      creatorId: data.creatorId,
-      title: data.title ?? null,
-      content: data.content,
-      images: (data.images as Prisma.InputJsonValue) ?? Prisma.JsonNull,
-      clubId: data.clubId ?? null,
-      workoutTemplateId: data.workoutTemplateId ?? null,
-    },
+    data: { ...data, images: (data.images as Prisma.InputJsonValue) ?? Prisma.JsonNull, },
   });
 };
 
@@ -95,13 +82,7 @@ export const updatePost = async (postId: string, userId: string, data: UpdatePos
 
   const updatedPost = await prisma.post.update({
     where: { id: postId },
-    data: omitNoUpdateValues({
-      title: data.title,
-      content: data.content,
-      images: images as Prisma.InputJsonValue,
-      clubId: data.clubId,
-      workoutTemplateId: data.workoutTemplateId,
-    }),
+    data: omitNoUpdateValues({ ...data, images: images as Prisma.InputJsonValue,}),
   });
 
   return { post: updatedPost, removedImages };

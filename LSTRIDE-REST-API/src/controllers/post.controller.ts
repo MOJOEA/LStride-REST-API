@@ -3,6 +3,7 @@ import { Request, Response } from "express";
 import { handlePostError, parseExistingImages } from "../Error/post.controller.error";
 import { createPost, updatePost, getPosts, getPostById, deletePost } from "../services/post.service";
 import { deletePostImages, cleanupUploadedImages } from "../services/post-image.service";
+import { getPagination } from "../utils/pagination";
 
 // ฟังก์ชัน: สร้าง Post
 export const createPostController = async (req: Request, res: Response) => {
@@ -85,8 +86,7 @@ export const getPostsController = async (req: Request, res: Response) => {
     const myid = req.user!.id
     const cid = req.query.cid as string | undefined;
     const uid = req.query.uid as string | undefined;
-    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
-    const start = Math.max(Number(req.query.start) || 0, 0);
+    const { limit, start } = getPagination(req.query);
 
     const posts = await getPosts(myid, limit, start, cid, uid);
     

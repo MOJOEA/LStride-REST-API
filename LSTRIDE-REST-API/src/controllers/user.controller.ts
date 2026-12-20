@@ -3,17 +3,18 @@ import { Request, Response } from "express";
 import { handleUserError } from "../Error/user.controller.error";
 import { UserStatus } from "@prisma/client";
 import { updateProfile, getUsers, getUserById } from "../services/user.service";
+import { getPagination } from "../utils/pagination";
+import { isEnumValue } from "../utils/isEnumValue";
 
 // ฟังก์ชัน: ดึงรายการผู้ใช้ทั้งหมด
 export const getUsersController = async (req: Request, res: Response) => {
   try {
-    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
-    const start = Math.max(Number(req.query.start) || 0, 0);
+    const { limit, start } = getPagination(req.query);
     const name = typeof req.query.name === "string" ? req.query.name.trim() : undefined;
     const email = typeof req.query.email === "string" ? req.query.email.trim() : undefined;
     const status = typeof req.query.status === "string" ? req.query.status.trim() : undefined;
 
-    if (status && !Object.values(UserStatus).includes(status as UserStatus)) {
+    if (status && !isEnumValue(UserStatus, status)) {
       return res.status(400).json({ message: "Invalid user status" });
     }
 
