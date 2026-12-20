@@ -56,4 +56,5 @@ export type UpdateExerciseData = {
   instructions?: string[];
   category?: string;
   images?: string[];
+  existingImages?: string[];
 };
