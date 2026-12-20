@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { uploadBodyImage } from "../middleware/upload_body.middleware";
+import { uploadBodyImage } from "../middleware/upload_domain/upload_body.middleware";
 import { getBodyProgressController } from "../controllers/bodyProgress.controller";
 import { createBodyProgressController, updateBodyProgressController, deleteBodyProgressController  } from "../controllers/bodyProgress.controller";
 

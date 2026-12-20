@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { getPostsController, getPostByIdController } from "../controllers/post.controller";
 import {createPostController, updatePostController } from "../controllers/post.controller";
-import { uploadPostImages, } from "../middleware/upload_post.middleware";
+import { uploadPostImages, } from "../middleware/upload_domain/upload_post.middleware";
 
 const router = Router();
 

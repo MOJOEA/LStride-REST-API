@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import { uploadProfileImage } from "../middleware/upload_profile.middleware";
+import { uploadProfileImage } from "../middleware/upload_domain/upload_profile.middleware";
 import { getUsersController, getUserByIdController } from "../controllers/user.controller";
 import { updateProfileController, updateUserStatusController } from "../controllers/user.controller";
 import { requireAdmin } from "../middleware/requireAdmin.middleware";

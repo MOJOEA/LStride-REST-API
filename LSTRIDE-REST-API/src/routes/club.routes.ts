@@ -2,7 +2,7 @@ import { Router } from "express";
 
 import { getClubsController, getClubByIdController, } from "../controllers/club.controller";
 import { createClubController, updateClubController, deleteClubController, } from "../controllers/club.controller";
-import { uploadClubImages } from "../middleware/upload_club.middleware";
+import { uploadClubImages } from "../middleware/upload_domain/upload_club.middleware";
 
 const router = Router();
 
