@@ -3,6 +3,7 @@ import { saveChatMessage } from "../utils/firebase/managefirestore";
 import { sendChatNotification } from "../utils/firebase/subscribeFromTopic";
 import { getMe } from "../services/user.service";
 import { updateChatroomLastMessage } from "../services/chatroom.service";
+import { getErrorMessage } from "../utils/errorMessage";
 
 export const handleSendMessageRequest = async (req: Request, res: Response) => {
   const { text, imageUrl } = req.body;
@@ -60,10 +61,10 @@ export const handleSendMessageRequest = async (req: Request, res: Response) => {
 
     // 5. ตอบกลับเมื่อบันทึกข้อความและอัปเดต lastMessage สำเร็จแล้ว
     return res.status(200).json({ message: "Message sent successfully" });
-  } catch (error: any) {
+  } catch (error) {
     console.error("ส่งข้อความไม่สำเร็จ:", error);
     return res.status(500).json({
-      message: error.message || "เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์",
+      message: getErrorMessage(error) || "เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์",
     });
   }
 };

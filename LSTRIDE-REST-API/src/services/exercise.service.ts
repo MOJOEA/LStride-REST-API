@@ -4,6 +4,12 @@ import type { CreateExerciseData, ExerciseQuery, UpdateExerciseData } from "../m
 import { exerciseDetailSelect, exerciseSummarySelect } from "../model/exercise.model";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
 
+const getExerciseOrThrow = async (exerciseId: string) => {
+  const exercise = await prisma.exercise.findUnique({ where: { id: exerciseId } });
+  if (!exercise) throw new Error("EXERCISE_NOT_FOUND");
+  return exercise;
+};
+
 // ฟังก์ชัน: ค้นหารายการท่าออกกำลังกาย
 export const getExercises = async ({ name, equipment, level, category, muscle, limit = 50 }: ExerciseQuery) => {
   return prisma.exercise.findMany({
@@ -39,8 +45,7 @@ export const createExercise = async (data: CreateExerciseData) => {
 
 // ฟังก์ชัน: แก้ไข Exercise
 export const updateExercise = async (eid: string, data: UpdateExerciseData) => {
-  const exercise = await prisma.exercise.findUnique({ where: { id: eid } });
-  if (!exercise) throw new Error("EXERCISE_NOT_FOUND");
+  const exercise = await getExerciseOrThrow(eid);
 
   const existingImages = data.existingImages ?? exercise.images;
   if (existingImages.some((image) => !exercise.images.includes(image))) {
@@ -59,8 +64,7 @@ export const updateExercise = async (eid: string, data: UpdateExerciseData) => {
 
 // ฟังก์ชัน: ลบ Exercise
 export const deleteExercise = async (eid: string) => {
-  const exercise = await prisma.exercise.findUnique({ where: { id: eid } });
-  if (!exercise) throw new Error("EXERCISE_NOT_FOUND");
+  await getExerciseOrThrow(eid);
 
   const usedExercise = await prisma.workoutTemplateDetail.count({ where: { exerciseId: eid } });
   if (usedExercise > 0) throw new Error("EXERCISE_IN_USE");

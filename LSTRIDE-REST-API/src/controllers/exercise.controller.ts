@@ -4,6 +4,7 @@ import { handleExerciseError } from "../Error/exercise.controller.error";
 import { getExercises, getExerciseById, createExercise, updateExercise, deleteExercise } from "../services/exercise.service";
 import { cleanupUploadedExerciseImages, deleteExerciseImages } from "../services/exercise-image.service";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
+import { getUploadedImagePaths } from "../utils/uploadedImageFiles";
 
 const parseStringArray = (value: unknown): string[] | undefined => {
   let parsed = value;
@@ -75,7 +76,7 @@ export const createExerciseController = async (req: Request, res: Response) => {
       return res.status(400).json({ message: "Invalid exercise data" });
     }
 
-    const images = files.map((file) => `/uploads/exercises/${file.filename}`);
+    const images = getUploadedImagePaths(files, "exercises");
     const exercise = await createExercise({ name: name.trim(), force, level: level.trim(), mechanic, equipment, primaryMuscles, secondaryMuscles, instructions, category: category.trim(), images });
 
     return res.status(201).json({ data: exercise, });
@@ -129,7 +130,7 @@ export const updateExerciseController = async (req: Request, res: Response) => {
       return res.status(400).json({ message: "Invalid exercise data" });
     }
 
-    const images = files.map((file) => `/uploads/exercises/${file.filename}`);
+    const images = getUploadedImagePaths(files, "exercises");
     const { removedImages } = await updateExercise(id as string, {
       ...data,
       images,

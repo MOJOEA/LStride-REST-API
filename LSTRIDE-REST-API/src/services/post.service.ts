@@ -4,6 +4,12 @@ import { prisma } from "../lib/prisma";
 import { postSelect, postLikeIdSelect, postListSelect, type CreatePostData, type UpdatePostData } from "../model/post.model";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
 
+const getPostOrThrow = async (postId: string) => {
+  const post = await prisma.post.findUnique({ where: { id: postId } });
+  if (!post) throw new Error("POST_NOT_FOUND");
+  return post;
+};
+
 // ฟังก์ชัน: ดึงรายการโพสต์
 export const getPosts = async ( myid: string | undefined, limit: number, start: number, cid?: string, uid?: string ) => {
   const posts = await prisma.post.findMany({
@@ -40,9 +46,7 @@ export const getPostById = async (postId: string, userId?: string) => {
 
 // ฟังก์ชัน: ลบโพสต์โดยเจ้าของหรือ Admin
 export const deletePost = async (postId: string, userId: string, isAdmin: boolean) => {
-  const post = await prisma.post.findUnique({ where: { id: postId } });
-
-  if (!post) throw new Error("POST_NOT_FOUND");
+  const post = await getPostOrThrow(postId);
   if (post.creatorId !== userId && !isAdmin) throw new Error("FORBIDDEN");
 
   const images = Array.isArray(post.images)
@@ -62,9 +66,7 @@ export const createPost = async (data: CreatePostData) => {
 
 // ฟังก์ชัน: แก้ไขโพสต์
 export const updatePost = async (postId: string, userId: string, data: UpdatePostData) => {
-  const post = await prisma.post.findUnique({ where: { id: postId } });
-
-  if (!post) throw new Error("POST_NOT_FOUND");
+  const post = await getPostOrThrow(postId);
   if (post.creatorId !== userId) throw new Error("FORBIDDEN");
 
   const oldImages = Array.isArray(post.images)
