@@ -1,5 +1,5 @@
 import { prisma } from "../lib/prisma";
-import { formatSavedTemplate, savedTemplateListSelect } from "../model/savedtemplate.model";
+import { formatSavedTemplate, savedTemplateListSelect, savedTemplateIdSelect, workoutTemplateIdSelect } from "../model/savedtemplate.model";
 
 // ฟังก์ชัน: ดึง Templates ที่ผู้ใช้บันทึกไว้
 export const getSavedTemplates = async ( userId: string, limit: number, start: number) => {
@@ -17,7 +17,7 @@ export const getSavedTemplates = async ( userId: string, limit: number, start: n
 export const saveTemplate = async (userId: string, templateId: string) => {
   const template = await prisma.workoutTemplate.findUnique({
     where: { id: templateId },
-    select: { id: true },
+    select: workoutTemplateIdSelect,
   });
   if (!template) throw new Error("TEMPLATE_NOT_FOUND");
 
@@ -37,7 +37,7 @@ export const saveTemplate = async (userId: string, templateId: string) => {
 export const unsaveTemplate = async ( userId: string, templateId: string) => {
   const savedTemplate = await prisma.savedTemplate.findFirst({
     where: { templateId: templateId, userId },
-    select: { id: true },
+    select: savedTemplateIdSelect,
   });
   if (!savedTemplate) throw new Error("SAVED_TEMPLATE_NOT_FOUND");
 

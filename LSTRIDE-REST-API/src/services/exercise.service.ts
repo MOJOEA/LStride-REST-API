@@ -1,7 +1,7 @@
 
 import { prisma } from "../lib/prisma";
 import type { CreateExerciseData, ExerciseQuery, UpdateExerciseData } from "../model/exercise.model";
-import { exerciseSummarySelect } from "../model/exercise.model";
+import { exerciseDetailSelect, exerciseSummarySelect } from "../model/exercise.model";
 
 // ฟังก์ชัน: ค้นหารายการท่าออกกำลังกาย
 export const getExercises = async ({ name, equipment, level, category, muscle, limit = 50 }: ExerciseQuery) => {
@@ -28,7 +28,7 @@ export const getExercises = async ({ name, equipment, level, category, muscle, l
 
 // ฟังก์ชัน: ดึงข้อมูลท่าออกกำลังกายตาม ID
 export const getExerciseById = async (id: string) => {
-  return prisma.exercise.findUnique({ where: { id } });
+  return prisma.exercise.findUnique({ where: { id }, select: exerciseDetailSelect });
 };
 
 // ฟังก์ชัน: สร้าง Exercise

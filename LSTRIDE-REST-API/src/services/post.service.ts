@@ -1,7 +1,7 @@
 
 import { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma";
-import { postInclude, postsByUserInclude, type CreatePostData, type UpdatePostData } from "../model/post.model";
+import { postSelect, postLikeIdSelect, postsByUserSelect, postListWithCurrentUserLikeSelect, postsByUserWithCurrentUserLikeSelect, type CreatePostData, type UpdatePostData } from "../model/post.model";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
 
 // ฟังก์ชัน: ดึงรายการโพสต์
@@ -14,16 +14,19 @@ export const getPosts = async ( myid: string | undefined, limit: number, start: 
     skip: start,
     take: limit,
     orderBy: { createdAt: "desc" },
-    include: {
-      ...(uid ? postsByUserInclude : postInclude),
-      ...(myid ? { likes: { where: { userId: myid }, select: { userId: true } } } : {}),
-    },
+    select: myid
+      ? (uid ? postsByUserWithCurrentUserLikeSelect(myid) : postListWithCurrentUserLikeSelect(myid))
+      : (uid ? postsByUserSelect : postSelect),
   });
 
-  return posts.map(({ likes, ...post }) => ({
-    ...post,
-    likethis: Boolean(likes?.length),
-  }));
+  return posts.map((post) => {
+    if ("likes" in post) {
+      const { likes, ...postData } = post;
+      return { ...postData, likethis: Array.isArray(likes) && Boolean(likes.length) };
+    }
+
+    return { ...post, likethis: false };
+  });
 };
 
 
@@ -32,7 +35,7 @@ export const getPosts = async ( myid: string | undefined, limit: number, start: 
 export const getPostById = async (postId: string, userId?: string) => {
   const post = await prisma.post.findUnique({
     where: { id: postId },
-    include: postInclude,
+    select: postSelect,
   });
   if (!post) return null;
 
@@ -88,7 +91,7 @@ export const updatePost = async (postId: string, userId: string, data: UpdatePos
   }
 
   const removedImages = oldImages.filter((image) => !existingImages.includes(image));
-  const images = [...existingImages, ...data.newImages];
+  const images = [...existingImages, ...data.images];
 
   const updatedPost = await prisma.post.update({
     where: { id: postId },
@@ -107,7 +110,7 @@ export const updatePost = async (postId: string, userId: string, data: UpdatePos
 const getLikeThis = async (userId: string, postId: string): Promise<boolean> => {
   return !!(await prisma.like.findUnique({
     where: { userId_postId: { userId, postId } },
-    select: { id: true },
+    select: postLikeIdSelect,
   }));
 };
 

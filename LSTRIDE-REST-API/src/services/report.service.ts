@@ -1,11 +1,11 @@
 
 import { prisma } from "../lib/prisma";
-import { reportListInclude, type CreateReportArgs } from "../model/report.model";
+import { reportListSelect, type CreateReportArgs } from "../model/report.model";
 
 // ฟังก์ชัน: ดึงรายการ Report ทั้งหมด
 export const getReports = async (limit: number, start: number) => {
   return prisma.report.findMany({
-    include: reportListInclude,
+    select: reportListSelect,
     orderBy: { createdAt: "desc" },
     take: limit,
     skip: start,

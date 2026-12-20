@@ -2,6 +2,7 @@
 import { ClubMemberHistoryAction } from "@prisma/client";
 import { prisma } from "../lib/prisma";
 import { clubMemberHistorySelect } from "../model/clubMember.model";
+import { clubOwnerSelect } from "../model/club.model";
 
 const MAX_MEMBERS = 100;
 
@@ -86,7 +87,8 @@ export const kickMember = async (ownerId: string, targetUserId: string, clubId: 
 
 // ดูประวัติสมาชิกคลับ
 export const getClubMemberHistory = async (clubId: string, userId: string, limit: number, start: number) => {
-  const club = await checkClub(prisma, clubId);
+  const club = await prisma.club.findUnique({ where: { id: clubId }, select: clubOwnerSelect });
+  if (!club) throw new Error("CLUB_NOT_FOUND");
   if (club.creatorId !== userId) throw new Error("OWNER_ONLY");
 
   return prisma.clubMemberHistory.findMany({

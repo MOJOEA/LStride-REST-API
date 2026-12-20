@@ -31,7 +31,6 @@ export const getExerciseByIdController = async (req: Request, res: Response) => 
   try {
     const { id } = req.params;
     const exercise = await getExerciseById(id as string);
-
     if (!exercise) return res.status(404).json({ message: "Exercise not found" });
 
     return res.status(200).json({ data: exercise });

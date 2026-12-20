@@ -46,11 +46,7 @@ export const createBodyProgress = async ( userId: string, date: string, data: Bo
   validateRecordedAt(recordedAt, date);
 
   return prisma.bodyProgress.create({
-    data: {
-      userId,
-      ...data,
-      recordedAt,
-    },
+    data: { userId, ...data, recordedAt,},
     select: bodyProgressSelect
   });
 };

@@ -1,9 +1,7 @@
 import { prisma } from "../lib/prisma";
-import { chatroomIdSelect, chatroomListInclude, chatroomMemberIdsSelect, chatroomFollowingIdsSelect,
-  type ClubChatArgs,
+import { chatroomIdSelect, chatroomListSelect, chatroomMemberIdsSelect, chatroomFollowingIdsSelect,
   type ChatroomListItem,
   type GetChatroomsArgs,
-  type RequiredPrivateChatFields,
 } from "../model/chatroom.model";
 
 // ฟังก์ชัน: ดึง Chat ID ทั้งหมดของผู้ใช้
@@ -17,7 +15,7 @@ export const getUserChatIds = async (uid: string) => {
 
 // ฟังก์ชัน: ค้นหาห้องแชทเดี่ยวด้วย ID ของผู้ใช้ทั้งสองคน (ค้นหาอย่างเดียว ไม่สร้างใหม่)
 export const getPrivateChatId = async (tid1: string, tid2: string) => {
-  const [targetId1, targetId2] = [tid1, tid2].sort() as RequiredPrivateChatFields;
+  const [targetId1, targetId2] = [tid1, tid2].sort() as [string, string];
 
   const chat = await prisma.chatroom.findUnique({
     where: { targetId1_targetId2: { targetId1, targetId2 } },
@@ -46,7 +44,7 @@ export const updateChatroomLastMessage = async (chatId: string, lastMessage: str
 
 // ฟังก์ชัน: สร้างหรือค้นหาห้องแชทเดี่ยว
 export const CreatePrivateChat = async (tid1: string, tid2: string) => {
-  const [targetId1, targetId2] = [tid1, tid2].sort() as RequiredPrivateChatFields;
+  const [targetId1, targetId2] = [tid1, tid2].sort() as [string, string];
   const chat = await prisma.chatroom.upsert({
     where: {
       targetId1_targetId2: { targetId1, targetId2 },
@@ -66,7 +64,7 @@ export const CreatePrivateChat = async (tid1: string, tid2: string) => {
 };
 
 // ฟังก์ชัน: สร้างหรือค้นหาห้องแชทคลับ
-export const CreateClubChat = async (...[clubId, ownerId]: ClubChatArgs) => {
+export const CreateClubChat = async (clubId: string, ownerId: string) => {
   const chat = await prisma.chatroom.upsert({
     where: { clubId },
     update: {},
@@ -89,7 +87,7 @@ export const getChatrooms = async (...[uid, limit, start, name]: GetChatroomsArg
         some: { uid },
       },
     },
-    include: chatroomListInclude,
+    select: chatroomListSelect,
     orderBy: { updatedAt: "desc" },
   });
 

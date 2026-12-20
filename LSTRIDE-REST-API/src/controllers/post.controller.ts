@@ -51,13 +51,13 @@ export const updatePostController = async (req: Request, res: Response) => {
     const { title, content, clubId, workoutTemplateId } = req.body;
 
     const existingImages = parseExistingImages(req.body.existingImages);
-    const newImages = files.map((file) => `/uploads/posts/${file.filename}`);
+    const images = files.map((file) => `/uploads/posts/${file.filename}`);
 
     const result = await updatePost(id as string, userId, {
       title: title || undefined,
       content: content || undefined,
       ...(existingImages !== undefined && { existingImages }),
-      newImages,
+      images,
       clubId: clubId || undefined,
       workoutTemplateId: workoutTemplateId || undefined,
     });

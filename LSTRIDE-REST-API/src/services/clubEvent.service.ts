@@ -1,7 +1,7 @@
 
 import { prisma } from "../lib/prisma";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
-import { clubEventPermissionInclude, type CreateClubEventData, type UpdateClubEventData, type ClubEventPermissionRecord } from "../model/clubEvent.model";
+import { clubEventPermissionInclude, clubEventClubIdSelect, clubEventListSelect, type CreateClubEventData, type UpdateClubEventData, type ClubEventPermissionRecord } from "../model/clubEvent.model";
 
 // ฟังก์ชัน: ตรวจสอบวันที่กิจกรรม
 const validateScheduledAt = (scheduledAt: string) => {
@@ -37,14 +37,15 @@ export const getClubActivities = async (clubId: string, limit: number, start: nu
     throw new Error("INVALID_PAGINATION");
   }
 
-  const club = await prisma.club.findUnique({ where: { id: clubId } });
+  const club = await prisma.club.findUnique({ where: { id: clubId }, select: clubEventClubIdSelect });
   if (!club) throw new Error("CLUB_NOT_FOUND");
 
   return prisma.clubActivity.findMany({
     where: { clubId },
     orderBy: { scheduledAt: "asc" },
     take: limit,
-    skip: start
+    skip: start,
+    select: clubEventListSelect,
   });
 };
 

@@ -7,6 +7,12 @@ export const userSummarySelect = {
   email: true,
   profileImage: true,
 } satisfies Prisma.UserSelect;
+export const userMeSelect = {
+  id: true,
+  name: true,
+  profileImage: true,
+} satisfies Prisma.UserSelect;
+export const userFollowIdSelect = { id: true } satisfies Prisma.FollowSelect;
 
 export const userProfileSelect = {
   id: true,

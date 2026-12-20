@@ -28,6 +28,8 @@ export const savedTemplateListSelect = {
   templateId: true,
   template: { select: savedWorkoutTemplateSelect },
 } satisfies Prisma.SavedTemplateSelect;
+export const savedTemplateIdSelect = { id: true } satisfies Prisma.SavedTemplateSelect;
+export const workoutTemplateIdSelect = { id: true } satisfies Prisma.WorkoutTemplateSelect;
 
 // ฟังก์ชัน: จัดรูปแบบข้อมูล Template ที่บันทึกไว้
 export const formatSavedTemplate = (savedTemplate: any) => {
