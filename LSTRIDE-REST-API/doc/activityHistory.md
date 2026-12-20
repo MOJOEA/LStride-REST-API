@@ -1,11 +1,35 @@
 # Activity History API
 
-Base URL ตัวอย่าง: `http://localhost:3000` · ต้องใช้ Bearer token
+ทุกเส้นทางต้องใช้ `Authorization: Bearer <token>` · Base URL: `http://localhost:3000`
 
-| Method | Path ที่เรียก | ใช้ทำอะไร | Query / Path | Body | สำเร็จ |
-|---|---|---|---|---|---|
-| `POST` | `/api/activity-history` | บันทึก activity หลายรายการของผู้ใช้ปัจจุบัน | ไม่มี | JSON array: `[{"exerciseId":"<id>","sets":3,"reps":10,"weight":20}]` | `201` `{ "message": "Activity histories created successfully" }` |
+## บันทึก activity
 
-ตัวอย่างเต็ม: `POST http://localhost:3000/api/activity-history` พร้อม `Authorization: Bearer <token>` และ `Content-Type: application/json`.
+`POST /api/activity-history`
 
-`exerciseId` ต้องเป็น string ไม่ว่าง; `sets`/`reps` เป็นจำนวนเต็มมากกว่า 0; `weight` เป็นเลขตั้งแต่ 0 ขึ้นไปหรือ `null`. Body ต้องเป็น array ที่ไม่ว่าง. Error: `400` body ไม่ถูกต้อง, `401` token ไม่ถูกต้อง/หมดอายุ, `500` บันทึกไม่สำเร็จ.
+Request (`application/json`):
+
+```json
+[{"exerciseId":"<id>","sets":3,"reps":10,"weight":20}]
+```
+
+Success response (`201`):
+
+```json
+{"message":"Activity histories created successfully"}
+```
+
+Body ต้องเป็น array ที่ไม่ว่าง; `exerciseId` เป็น string ไม่ว่าง, `sets` และ `reps` เป็นจำนวนเต็มมากกว่า 0, `weight` เป็นเลขตั้งแต่ 0 ขึ้นไปหรือ `null`.
+
+## Postman
+
+Request: `POST http://localhost:3000/api/activity-history`; Authorization: Bearer token; Body (`application/json`):
+
+```json
+[{"exerciseId":"exercise-id","sets":3,"reps":10,"weight":20}]
+```
+
+Success response (`201`):
+
+```json
+{"message":"Activity histories created successfully"}
+```

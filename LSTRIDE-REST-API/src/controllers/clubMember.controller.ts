@@ -28,7 +28,7 @@ export const joinClubController = async (req: Request, res: Response) => {
     }
 
     return res.status(201).json({ data: member });
-  } catch (error: any) {
+  } catch (error) {
     return handleClubMemberError(res, error, "joinClubController");
   }
 };
@@ -62,7 +62,7 @@ export const leaveClubController = async (req: Request, res: Response) => {
     return res.status(200).json({
       message: result.deleted ? "Club deleted successfully" : "Left club successfully",
     });
-  } catch (error: any) {
+  } catch (error) {
     return handleClubMemberError(res, error, "leaveClubController");
   }
 };
@@ -92,7 +92,7 @@ export const kickMemberController = async (req: Request, res: Response) => {
     }
 
     return res.status(200).json({ message: "Member kicked successfully" });
-  } catch (error: any) {
+  } catch (error) {
     return handleClubMemberError(res, error, "kickMemberController");
   }
 };
@@ -109,7 +109,7 @@ export const getClubMemberHistoryController = async (req: Request, res: Response
     );
 
     return res.status(200).json({ data: { history, limit, start } });
-  } catch (error: any) {
+  } catch (error) {
     return handleClubMemberError(res, error, "getClubMemberHistoryController");
   }
 };
@@ -119,7 +119,7 @@ export const getClubMembersController = async (req: Request, res: Response) => {
   try {
     const members = await getClubMembers(req.params.cid as string);
     return res.status(200).json({ data: members });
-  } catch (error: any) {
+  } catch (error) {
     return handleClubMemberError(res, error, "getClubMembersController");
   }
 };
@@ -135,7 +135,7 @@ export const inviteMemberController = async (req: Request, res: Response) => {
     const notification = await inviteMember(clubId as string, inviterId, userId);
 
     return res.status(201).json({ data: notification });
-  } catch (error: any) {
+  } catch (error) {
     return handleClubMemberError(res, error, "inviteMemberController");
   }
 };

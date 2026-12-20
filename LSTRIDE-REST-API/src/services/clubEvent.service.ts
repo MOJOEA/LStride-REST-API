@@ -96,18 +96,7 @@ export const deleteClubActivity = async (userId: string, activityId: string) => 
   });
 
   if (!activity) throw new Error("CLUB_ACTIVITY_NOT_FOUND");
-
-  if (activity.creatorId !== userId && activity.club.creatorId !== userId) {
-    const owner = await prisma.clubMember.findFirst({
-      where: {
-        userId,
-        clubId: activity.clubId,
-        role: "OWNER"
-      }
-    });
-
-    if (!owner) throw new Error("FORBIDDEN");
-  }
+  await checkClubActivityPermission(userId, activity);
 
   return prisma.clubActivity.delete({
     where: { id: activityId }

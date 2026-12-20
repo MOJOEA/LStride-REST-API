@@ -3,9 +3,6 @@ import { getNotificationsController } from "../controllers/notification.controll
 
 const router = Router();
 
-router.get(
-    "/",
-    getNotificationsController
-);
+router.get("/", getNotificationsController);
 
 export default router;

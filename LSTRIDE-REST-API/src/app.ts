@@ -33,6 +33,7 @@ import chatroomRoutes from "./routes/chatroom.routes";
 import reportRoutes from "./routes/report.routes";
 
 import typesRoutes from "./routes/types.routes";
+import aiRoutes from "./routes/ai.routes";
 
 const app = express();
 
@@ -166,5 +167,7 @@ app.use(
 //------------------------------------------------------------------------------
 
 app.use("/api/types", typesRoutes);
+
+app.use("/api/ai", authMiddleware, aiRoutes);
 
 export default app;

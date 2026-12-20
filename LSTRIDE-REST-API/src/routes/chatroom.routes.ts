@@ -3,9 +3,6 @@ import { getChatroomsController } from "../controllers/chatroom.controller";
 
 const router = Router();
 
-router.get(
-    "/",
-    getChatroomsController
-);
+router.get("/", getChatroomsController);
 
 export default router;

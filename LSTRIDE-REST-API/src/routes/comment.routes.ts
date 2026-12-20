@@ -8,24 +8,9 @@ import {
 
 const router = Router();
 
-router.post(
-  "/:postId",
-  createCommentController
-);
-
-router.get(
-  "/:postId",
-  getCommentsController
-);
-
-router.put(
-  "/:commentId",
-  updateCommentController
-);
-
-router.delete(
-  "/:commentId",
-  deleteCommentController
-);
+router.post("/:postId", createCommentController);
+router.get("/:postId", getCommentsController);
+router.put("/:commentId", updateCommentController);
+router.delete("/:commentId", deleteCommentController);
 
 export default router;

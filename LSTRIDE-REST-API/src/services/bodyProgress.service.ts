@@ -24,6 +24,12 @@ const validateRecordedAt = (recordedAt: Date, date: string) => {
   }
 };
 
+const getUserProgress = async (userId: string, progressId: string) => {
+  const progress = await prisma.bodyProgress.findFirst({ where: { id: progressId, userId } });
+  if (!progress) throw new Error("BODY_PROGRESS_NOT_FOUND");
+  return progress;
+};
+
 // ฟังก์ชัน: ดึงข้อมูล BodyProgress ตามเดือน
 export const getBodyProgress = async (userId: string, date: string) => {
   const { start, end } = getMonthRange(date);
@@ -53,11 +59,7 @@ export const createBodyProgress = async ( userId: string, date: string, data: Bo
 
 // ฟังก์ชัน: แก้ไขข้อมูล BodyProgress
 export const updateBodyProgress = async ( userId: string, bid: string, data: BodyProgressData) => {
-  const progress = await prisma.bodyProgress.findFirst({
-    where: { id: bid, userId }
-  });
-
-  if (!progress) throw new Error("BODY_PROGRESS_NOT_FOUND");
+  await getUserProgress(userId, bid);
 
   const recordedAt = data.recordedAt?.trim() ? new Date(data.recordedAt) : undefined;
   if (recordedAt !== undefined) {
@@ -78,11 +80,7 @@ export const updateBodyProgress = async ( userId: string, bid: string, data: Bod
 
 // ฟังก์ชัน: ลบข้อมูล BodyProgress
 export const deleteBodyProgress = async (userId: string, bid: string) => {
-  const progress = await prisma.bodyProgress.findFirst({
-    where: { id: bid, userId }
-  });
-
-  if (!progress) throw new Error("BODY_PROGRESS_NOT_FOUND");
+  await getUserProgress(userId, bid);
 
   return prisma.bodyProgress.delete({
     where: { id: bid }

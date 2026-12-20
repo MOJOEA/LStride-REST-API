@@ -15,6 +15,7 @@
 | Route file | เอกสาร |
 |---|---|
 | activityHistory.routes.ts | [activityHistory.md](activityHistory.md) |
+| ai.routes.ts | [ai.md](ai.md) |
 | auth.routes.ts | [auth.md](auth.md) |
 | bodyprogress.routes.ts | [bodyprogress.md](bodyprogress.md) |
 | chatroom.routes.ts | [chatroom.md](chatroom.md) |
