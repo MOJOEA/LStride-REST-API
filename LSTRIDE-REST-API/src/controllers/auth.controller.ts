@@ -41,10 +41,11 @@ export const googleLoginController = async (req: Request, res: Response) => {
   try {
     const data = googleLoginSchema.parse(req.body);
     const result = await loginWithGoogle(data.idToken);
-    if (data.fcmtoken) {
-      await handleUserLogin(data.fcmtoken, result.id).catch((err) => console.error("[FCM Login Error]:", err));
-    }
-    return res.status(200).json({ data: result });
+    const [customToken] = await Promise.all([
+      createFirebaseCustomToken(result),
+      data.fcmtoken ? handleUserLogin(data.fcmtoken, result.id).catch((err) => console.error("[FCM Login Error]:", err)) : Promise.resolve()
+    ]);
+    return res.status(200).json({ data: { ...result, customtoken: customToken } });
   } catch (error) {
     return handleAuthError(res, error, "googleLogin");
   }

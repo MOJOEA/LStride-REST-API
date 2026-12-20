@@ -4,7 +4,6 @@ import { handlePostError, parseExistingImages } from "../Error/post.controller.e
 import { createPost, updatePost, getPosts, getPostById, deletePost } from "../services/post.service";
 import { deletePostImages, cleanupUploadedImages } from "../services/post-image.service";
 import { getPagination } from "../utils/pagination";
-import { getUploadedImagePaths } from "../utils/uploadedImageFiles";
 
 // ฟังก์ชัน: สร้าง Post
 export const createPostController = async (req: Request, res: Response) => {
@@ -12,7 +11,7 @@ export const createPostController = async (req: Request, res: Response) => {
 
   try {
     const userId = req.user!.id;
-    const images = getUploadedImagePaths(files, "posts");
+    const images = files.map((file) => `/uploads/posts/${file.filename}`);
     const { title, content, clubId, workoutTemplateId } = req.body;
     const normalizedTitle = typeof title === "string" ? title.trim() : undefined;
 
@@ -53,7 +52,7 @@ export const updatePostController = async (req: Request, res: Response) => {
     const { title, content, clubId, workoutTemplateId } = req.body;
 
     const existingImages = parseExistingImages(req.body.existingImages);
-    const images = getUploadedImagePaths(files, "posts");
+    const images = files.map((file) => `/uploads/posts/${file.filename}`);
 
     const result = await updatePost(id as string, userId, {
       title: title || undefined,
