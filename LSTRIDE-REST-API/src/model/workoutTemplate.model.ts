@@ -16,22 +16,24 @@ export const workoutTemplateListSelect = {
   ...workoutTemplateSelect,
   details: {
     orderBy: { id: "asc" },
+    select: {
+      id: true,
+      templateId: true,
+      exerciseId: true,
+      sets: true,
+      reps: true,
+      weight: true,
+    },
   },
 } satisfies Prisma.WorkoutTemplateSelect;
+
 export const followingIdsSelect = {
   followingId: true,
 } satisfies Prisma.FollowSelect;
 
-export const workoutTemplateExerciseInclude = {
-  exercise: { select: { 
-    name: true, 
-    level: true,
-    instructions: true,
-    images: true } },
-} satisfies Prisma.WorkoutTemplateDetailInclude;
-
 // datatypeModel
-export type CreateWorkoutTemplateData = RequiredWorkoutTemplateFields & {
+export type CreateWorkoutTemplateData = {
+  name: string;
   description?: string;
   visibility?: Visibility;
 };
@@ -39,10 +41,5 @@ export type UpdateWorkoutTemplateData = {
   name: string;
   description: string;
   visibility: Visibility;
-};
-
-// RequiredModel
-export type RequiredWorkoutTemplateFields = {
-  name: string;
 };
 

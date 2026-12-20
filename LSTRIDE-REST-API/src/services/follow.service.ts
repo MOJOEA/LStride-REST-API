@@ -7,13 +7,9 @@ export const followUser = async (followerId: string, followingId: string) => {
   if (followerId === followingId) throw new Error("CANNOT_FOLLOW_SELF");
 
   const targetUser = await prisma.user.findUnique({ where: { id: followingId } });
-
   if (!targetUser) throw new Error("USER_NOT_FOUND");
 
-  const existingFollow = await prisma.follow.findUnique({
-    where: { followerId_followingId: { followerId, followingId } },
-  });
-
+  const existingFollow = await prisma.follow.findUnique({ where: { followerId_followingId: { followerId, followingId } },});
   if (existingFollow) throw new Error("ALREADY_FOLLOWING");
 
   return prisma.$transaction(async (tx) => {

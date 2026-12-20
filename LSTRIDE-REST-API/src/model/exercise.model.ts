@@ -1,3 +1,5 @@
+import { Prisma } from "@prisma/client";
+
 // SelectModel
 export const exerciseSummarySelect = {
   id: true,
@@ -7,6 +9,21 @@ export const exerciseSummarySelect = {
   category: true,
   images: true,
 } as const;
+
+export const exerciseDetailSelect = {
+  id: true,
+  name: true,
+  force: true,
+  level: true,
+  mechanic: true,
+  equipment: true,
+  primaryMuscles: true,
+  secondaryMuscles: true,
+  instructions: true,
+  category: true,
+  images: true,
+} satisfies Prisma.ExerciseSelect;
+
 // datatypeModel
 export type ExerciseQuery = {
   name?: string;
@@ -39,4 +56,5 @@ export type UpdateExerciseData = {
   instructions?: string[];
   category?: string;
   images?: string[];
+  existingImages?: string[];
 };

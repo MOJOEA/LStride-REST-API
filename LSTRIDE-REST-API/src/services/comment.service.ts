@@ -1,5 +1,5 @@
 import { prisma } from "../lib/prisma";
-import { commentWithUserInclude } from "../model/comment.model";
+import { commentListSelect } from "../model/comment.model";
 
 // ฟังก์ชัน: สร้างความคิดเห็น
 export const createComment = async (userId: string, postId: string, content: string) => {
@@ -13,7 +13,7 @@ export const getCommentsByPost = async (postId: string) => {
   return prisma.comment.findMany({
     where: { postId },
     orderBy: { createdAt: "asc" },
-    include: commentWithUserInclude,
+    select: commentListSelect,
   });
 };
 

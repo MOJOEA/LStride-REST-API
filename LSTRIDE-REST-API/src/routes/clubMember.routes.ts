@@ -5,10 +5,17 @@ import {
   leaveClubController,
   kickMemberController,
   getClubMemberHistoryController,
+  getClubMembersController,
   inviteMemberController,
 } from "../controllers/clubMember.controller";
 
 const router = Router();
+
+// รายชื่อสมาชิก
+router.get(
+  "/:cid",
+  getClubMembersController
+);
 
 // เข้าร่วม Club
 router.post(

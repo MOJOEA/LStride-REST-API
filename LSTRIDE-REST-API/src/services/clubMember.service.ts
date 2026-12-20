@@ -2,6 +2,8 @@
 import { ClubMemberHistoryAction } from "@prisma/client";
 import { prisma } from "../lib/prisma";
 import { clubMemberHistorySelect } from "../model/clubMember.model";
+import { clubOwnerSelect } from "../model/club.model";
+import { userSummarySelect } from "../model/user.model";
 
 const MAX_MEMBERS = 100;
 
@@ -16,6 +18,14 @@ const checkMemberLimit = async (tx: any, clubId: string) => {
   if (await tx.clubMember.count({ where: { clubId } }) >= MAX_MEMBERS) {
     throw new Error("CLUB_FULL");
   }
+};
+
+// ดูรายชื่อสมาชิกคลับ
+export const getClubMembers = async (clubId: string) => {
+  return prisma.user.findMany({
+    where: { clubMembers: { some: { clubId } } },
+    select: userSummarySelect,
+  });
 };
 
 // สมัครเข้าร่วมคลับ
@@ -86,7 +96,8 @@ export const kickMember = async (ownerId: string, targetUserId: string, clubId: 
 
 // ดูประวัติสมาชิกคลับ
 export const getClubMemberHistory = async (clubId: string, userId: string, limit: number, start: number) => {
-  const club = await checkClub(prisma, clubId);
+  const club = await prisma.club.findUnique({ where: { id: clubId }, select: clubOwnerSelect });
+  if (!club) throw new Error("CLUB_NOT_FOUND");
   if (club.creatorId !== userId) throw new Error("OWNER_ONLY");
 
   return prisma.clubMemberHistory.findMany({

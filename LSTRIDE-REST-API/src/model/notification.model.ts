@@ -6,6 +6,13 @@ export const notificationClubSelect = {
   name: true,
   profileImage: true,
 } satisfies Prisma.ClubSelect;
-export const notificationListInclude = {
+export const notificationListSelect = {
+  id: true,
+  receiverId: true,
+  userId: true,
+  clubId: true,
+  type: true,
+  readAt: true,
+  createdAt: true,
   club: { select: notificationClubSelect },
-} satisfies Prisma.NotificationInclude;
+} satisfies Prisma.NotificationSelect;

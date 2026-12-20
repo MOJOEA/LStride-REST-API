@@ -1,21 +1,5 @@
 import { prisma } from "../lib/prisma";
-import { savedTemplateListSelect } from "../model/savedtemplate.model";
-
-// ฟังก์ชัน: จัดรูปแบบข้อมูล Template ที่บันทึกไว้
-const formatSavedTemplate = (savedTemplate: any) => {
-  const { templateId, template } = savedTemplate;
-
-  return {
-    id: templateId,
-    name: template.name,
-    description: template.description,
-    visibility: template.visibility,
-    createdAt: template.createdAt,
-    updatedAt: template.updatedAt,
-    creator: template.creator,
-    exerciseCount: template._count.details,
-  };
-};
+import { formatSavedTemplate, savedTemplateListSelect, savedTemplateIdSelect, workoutTemplateIdSelect } from "../model/savedtemplate.model";
 
 // ฟังก์ชัน: ดึง Templates ที่ผู้ใช้บันทึกไว้
 export const getSavedTemplates = async ( userId: string, limit: number, start: number) => {
@@ -33,16 +17,9 @@ export const getSavedTemplates = async ( userId: string, limit: number, start: n
 export const saveTemplate = async (userId: string, templateId: string) => {
   const template = await prisma.workoutTemplate.findUnique({
     where: { id: templateId },
-    select: { id: true },
+    select: workoutTemplateIdSelect,
   });
   if (!template) throw new Error("TEMPLATE_NOT_FOUND");
-
-  const existing = await prisma.savedTemplate.findUnique({
-    where: {
-      userId_templateId: { userId, templateId },
-    },
-  });
-  if (existing) throw new Error("TEMPLATE_ALREADY_SAVED");
 
   return prisma.savedTemplate.create({
     data: { userId, templateId },
@@ -53,7 +30,7 @@ export const saveTemplate = async (userId: string, templateId: string) => {
 export const unsaveTemplate = async ( userId: string, templateId: string) => {
   const savedTemplate = await prisma.savedTemplate.findFirst({
     where: { templateId: templateId, userId },
-    select: { id: true },
+    select: savedTemplateIdSelect,
   });
   if (!savedTemplate) throw new Error("SAVED_TEMPLATE_NOT_FOUND");
 

@@ -1,7 +1,7 @@
 
 import { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma";
-import { postInclude, postsByUserInclude, type CreatePostData, type UpdatePostData } from "../model/post.model";
+import { postSelect, postLikeIdSelect, postListSelect, type CreatePostData, type UpdatePostData } from "../model/post.model";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
 
 // ฟังก์ชัน: ดึงรายการโพสต์
@@ -14,16 +14,13 @@ export const getPosts = async ( myid: string | undefined, limit: number, start: 
     skip: start,
     take: limit,
     orderBy: { createdAt: "desc" },
-    include: {
-      ...(uid ? postsByUserInclude : postInclude),
-      ...(myid ? { likes: { where: { userId: myid }, select: { userId: true } } } : {}),
-    },
+    select: postListSelect(myid, Boolean(uid)),
   });
 
-  return posts.map(({ likes, ...post }) => ({
-    ...post,
-    likethis: Boolean(likes?.length),
-  }));
+  return posts.map((post) => {
+    const { likes, ...postData } = post;
+    return { ...postData, likethis: Array.isArray(likes) && Boolean(likes.length) };
+  });
 };
 
 
@@ -32,7 +29,7 @@ export const getPosts = async ( myid: string | undefined, limit: number, start: 
 export const getPostById = async (postId: string, userId?: string) => {
   const post = await prisma.post.findUnique({
     where: { id: postId },
-    include: postInclude,
+    select: postSelect,
   });
   if (!post) return null;
 
@@ -59,14 +56,7 @@ export const deletePost = async (postId: string, userId: string, isAdmin: boolea
 // ฟังก์ชัน: สร้างโพสต์
 export const createPost = async (data: CreatePostData) => {
   return prisma.post.create({
-    data: {
-      creatorId: data.creatorId,
-      title: data.title ?? null,
-      content: data.content,
-      images: (data.images as Prisma.InputJsonValue) ?? Prisma.JsonNull,
-      clubId: data.clubId ?? null,
-      workoutTemplateId: data.workoutTemplateId ?? null,
-    },
+    data: { ...data, images: (data.images as Prisma.InputJsonValue) ?? Prisma.JsonNull, },
   });
 };
 
@@ -88,17 +78,11 @@ export const updatePost = async (postId: string, userId: string, data: UpdatePos
   }
 
   const removedImages = oldImages.filter((image) => !existingImages.includes(image));
-  const images = [...existingImages, ...data.newImages];
+  const images = [...existingImages, ...data.images];
 
   const updatedPost = await prisma.post.update({
     where: { id: postId },
-    data: omitNoUpdateValues({
-      title: data.title,
-      content: data.content,
-      images: images as Prisma.InputJsonValue,
-      clubId: data.clubId,
-      workoutTemplateId: data.workoutTemplateId,
-    }),
+    data: omitNoUpdateValues({ ...data, images: images as Prisma.InputJsonValue,}),
   });
 
   return { post: updatedPost, removedImages };
@@ -107,7 +91,7 @@ export const updatePost = async (postId: string, userId: string, data: UpdatePos
 const getLikeThis = async (userId: string, postId: string): Promise<boolean> => {
   return !!(await prisma.like.findUnique({
     where: { userId_postId: { userId, postId } },
-    select: { id: true },
+    select: postLikeIdSelect,
   }));
 };
 

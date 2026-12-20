@@ -30,6 +30,10 @@ export const createClubActivityController = async (req: Request, res: Response) 
     const { cid } = req.params;
     const { description, scheduledAt } = req.body;
 
+    if (typeof description !== "string" || !description.trim() || typeof scheduledAt !== "string" || !scheduledAt.trim()) {
+      return res.status(400).json({ message: "description and scheduledAt are required" });
+    }
+
     const data = await createClubActivity(userId, cid as string, {
       description,
       scheduledAt

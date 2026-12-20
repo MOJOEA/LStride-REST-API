@@ -1,14 +1,14 @@
 
 import { Request, Response } from "express";
 import { getChatrooms } from "../services/chatroom.service";
+import { getPagination } from "../utils/pagination";
 
 // ฟังก์ชัน: ดึงรายการ Chatroom ของผู้ใช้
 export const getChatroomsController = async (req: Request, res: Response) => {
   try {
     const userId = req.user!.id;
 
-    const limit = Math.min(Math.max(Math.floor(Number(req.query.limit) || 20), 1), 100);
-    const start = Math.max(Math.floor(Number(req.query.start) || 0), 0);
+    const { limit, start } = getPagination(req.query, { floorLimit: true, floorStart: true });
     const name = typeof req.query.name === "string" ? req.query.name.trim() : undefined;
 
     const chatrooms = await getChatrooms(userId as string, limit, start, name);

@@ -2,7 +2,8 @@
 import { Visibility, Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
-import { workoutTemplateExerciseInclude, workoutTemplateListSelect, workoutTemplateSelect as templateSelect, type CreateWorkoutTemplateData, type UpdateWorkoutTemplateData } from "../model/workoutTemplate.model";
+import { followingIdsSelect, workoutTemplateListSelect, workoutTemplateSelect as templateSelect, type CreateWorkoutTemplateData, type UpdateWorkoutTemplateData } from "../model/workoutTemplate.model";
+import { workoutTemplateDetailSelect } from "../model/workoutTemplateDetail.model";
 
 // ฟังก์ชัน: เพิ่มข้อมูลสรุปของตารางฝึก
 const addTemplateInfo = (template: any) => {
@@ -44,7 +45,7 @@ export const getWorkoutTemplateById = async (templateId: string) => {
     prisma.workoutTemplateDetail.findMany({
       where: { templateId },
       orderBy: { id: "asc" },
-      include: workoutTemplateExerciseInclude
+      select: workoutTemplateDetailSelect
     }),
   ]);
 
@@ -56,8 +57,7 @@ export const getWorkoutTemplateById = async (templateId: string) => {
       exerciseCount: exercise.length,
     },
     exercise: exercise.map(({ exercise: data, ...detail }) => ({
-      ...detail,
-      ...data,
+      ...detail, ...data,
     })),
   };
 };
@@ -100,7 +100,7 @@ export const getWorkoutTemplatesForUser = async ( userId: string, limit: number,
   if (filter === "following") {
     const follows = await prisma.follow.findMany({
       where: { followerId: userId },
-      select: { followingId: true },
+      select: followingIdsSelect,
     });
     const followingIds = follows.map((follow) => follow.followingId);
 

@@ -2,7 +2,24 @@
 import { Request, Response } from "express";
 import { handleExerciseError } from "../Error/exercise.controller.error";
 import { getExercises, getExerciseById, createExercise, updateExercise, deleteExercise } from "../services/exercise.service";
+import { cleanupUploadedExerciseImages, deleteExerciseImages } from "../services/exercise-image.service";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
+
+const parseStringArray = (value: unknown): string[] | undefined => {
+  let parsed = value;
+
+  if (typeof value === "string") {
+    try {
+      parsed = JSON.parse(value);
+    } catch {
+      return undefined;
+    }
+  }
+
+  return Array.isArray(parsed) && parsed.every((item) => typeof item === "string")
+    ? parsed
+    : undefined;
+};
 
 // ฟังก์ชัน: ดึงรายการ Exercise
 export const getExercisesController = async (req: Request, res: Response) => {
@@ -31,7 +48,6 @@ export const getExerciseByIdController = async (req: Request, res: Response) => 
   try {
     const { id } = req.params;
     const exercise = await getExerciseById(id as string);
-
     if (!exercise) return res.status(404).json({ message: "Exercise not found" });
 
     return res.status(200).json({ data: exercise });
@@ -46,26 +62,41 @@ export const getExerciseByIdController = async (req: Request, res: Response) => 
 
 // ฟังก์ชัน: สร้าง Exercise
 export const createExerciseController = async (req: Request, res: Response) => {
-  try {
-    const { name, force, level, mechanic, equipment, primaryMuscles, secondaryMuscles, instructions, category, images } = req.body;
+  const files = (req.files as Express.Multer.File[]) || [];
 
-    if (!name?.trim() || !level?.trim() || !category?.trim() || !Array.isArray(primaryMuscles) || !Array.isArray(secondaryMuscles) || !Array.isArray(instructions) || !Array.isArray(images)) {
+  try {
+    const { name, force, level, mechanic, equipment, category } = req.body;
+    const primaryMuscles = parseStringArray(req.body.primaryMuscles);
+    const secondaryMuscles = parseStringArray(req.body.secondaryMuscles);
+    const instructions = parseStringArray(req.body.instructions);
+
+    if (!name?.trim() || !level?.trim() || !category?.trim() || !primaryMuscles || !secondaryMuscles || !instructions || req.body.images !== undefined) {
+      await cleanupUploadedExerciseImages(files);
       return res.status(400).json({ message: "Invalid exercise data" });
     }
 
-    const exercise = await createExercise({ name: name.trim(), force, level: level.trim(), mechanic, equipment, primaryMuscles, secondaryMuscles, instructions, category: category.trim(), images, });
+    const images = files.map((file) => `/uploads/exercises/${file.filename}`);
+    const exercise = await createExercise({ name: name.trim(), force, level: level.trim(), mechanic, equipment, primaryMuscles, secondaryMuscles, instructions, category: category.trim(), images });
 
     return res.status(201).json({ data: exercise, });
   } catch (error) {
+    await cleanupUploadedExerciseImages(files);
     return handleExerciseError(res, error, "createExerciseController");
   }
 };
 
 // ฟังก์ชัน: แก้ไข Exercise
 export const updateExerciseController = async (req: Request, res: Response) => {
+  const files = (req.files as Express.Multer.File[]) || [];
+
   try {
     const { id } = req.params;
-    const { name, force, level, mechanic, equipment, primaryMuscles, secondaryMuscles, instructions, category, images } = req.body;
+    const { name, force, level, mechanic, equipment, category } = req.body;
+    const arrayFields = ["primaryMuscles", "secondaryMuscles", "instructions"] as const;
+    const arrays = Object.fromEntries(arrayFields.map((field) => [field, parseStringArray(req.body[field])]));
+    const existingImages = req.body.existingImages === undefined
+      ? undefined
+      : parseStringArray(req.body.existingImages);
 
     if (!id) {
       return res.status(400).json({ message: "Exercise ID is required" });
@@ -77,14 +108,12 @@ export const updateExerciseController = async (req: Request, res: Response) => {
       level,
       mechanic,
       equipment,
-      primaryMuscles,
-      secondaryMuscles,
-      instructions,
       category,
-      images,
+      ...arrays,
     });
 
-    if (Object.keys(data).length === 0) {
+    if (Object.keys(data).length === 0 && files.length === 0 && existingImages === undefined) {
+      await cleanupUploadedExerciseImages(files);
       return res.status(400).json({ message: "No data provided for update" });
     }
 
@@ -92,15 +121,29 @@ export const updateExerciseController = async (req: Request, res: Response) => {
       (name !== undefined && (typeof name !== "string" || !name.trim())) ||
       (level !== undefined && (typeof level !== "string" || !level.trim())) ||
       (category !== undefined && (typeof category !== "string" || !category.trim())) ||
-      (["primaryMuscles", "secondaryMuscles", "instructions", "images"].some((key) => req.body[key] !== undefined && !Array.isArray(req.body[key])))
+      (arrayFields.some((key) => req.body[key] !== undefined && !arrays[key])) ||
+      (req.body.images !== undefined) ||
+      (req.body.existingImages !== undefined && !existingImages)
     ) {
+      await cleanupUploadedExerciseImages(files);
       return res.status(400).json({ message: "Invalid exercise data" });
     }
 
-    await updateExercise(id as string, data);
+    const images = files.map((file) => `/uploads/exercises/${file.filename}`);
+    const { removedImages } = await updateExercise(id as string, {
+      ...data,
+      images,
+      ...(existingImages !== undefined && { existingImages }),
+    });
+
+    try {
+      await deleteExerciseImages(removedImages);
+    } catch {
+    }
 
     return res.status(200).json({ message: "Exercise updated successfully" });
   } catch (error) {
+    await cleanupUploadedExerciseImages(files);
     return handleExerciseError(res, error, "updateExerciseController");
   }
 };

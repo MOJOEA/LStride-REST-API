@@ -3,14 +3,10 @@ import { Request, Response } from "express";
 import { handleControllerError } from "../Error/workoutTemplate.controller.error";
 import { Visibility } from "@prisma/client";
 
-import { getWorkoutTemplatesForUser, getWorkoutTemplateById } from "../services/workoutTemplate.service";
-import { createWorkoutTemplate, updateWorkoutTemplate, deleteWorkoutTemplate,} from "../services/workoutTemplate.service";
+import { getWorkoutTemplatesForUser, getWorkoutTemplateById, createWorkoutTemplate, updateWorkoutTemplate, deleteWorkoutTemplate } from "../services/workoutTemplate.service";
+import { getPagination } from "../utils/pagination";
+import { isEnumValue } from "../utils/isEnumValue";
 
-
-// ฟังก์ชัน: ตรวจสอบ Visibility
-const isValidVisibility = (visibility: unknown): visibility is Visibility => {
-  return Object.values(Visibility).includes(visibility as Visibility);
-};
 
 export const getWorkoutTemplateByIdController = async (req: Request, res: Response) => {
   try {
@@ -31,7 +27,7 @@ export const createWorkoutTemplateController = async (req: Request, res: Respons
     const { name, description, visibility } = req.body;
 
     if (!name) return res.status(400).json({ message: "name is required" });
-    if (visibility && !isValidVisibility(visibility)) return res.status(400).json({ message: "Invalid visibility" });
+    if (visibility && !isEnumValue(Visibility, visibility)) return res.status(400).json({ message: "Invalid visibility" });
 
     const template = await createWorkoutTemplate(userId, { name, description, visibility });
 
@@ -52,7 +48,7 @@ export const updateWorkoutTemplateController = async (req: Request, res: Respons
       return res.status(400).json({ message: "All fields are required" });
     }
 
-    if (visibility && !isValidVisibility(visibility)) {
+    if (visibility && !isEnumValue(Visibility, visibility)) {
       return res.status(400).json({ message: "Invalid visibility" });
     }
 
@@ -82,7 +78,7 @@ export const deleteWorkoutTemplateController = async (req: Request, res: Respons
 export const getWorkoutTemplatesController = async (req: Request, res: Response) => {
   try {
     const userId = req.user!.id;
-    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
+    const { limit } = getPagination(req.query);
     const me = req.query.me === "true";
     const following = req.query.following === "true";
 

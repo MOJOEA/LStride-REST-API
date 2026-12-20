@@ -1,7 +1,7 @@
 import { OAuth2Client } from "google-auth-library";
-import { prisma } from "../../lib/prisma";
-import { hashPassword, comparePassword } from "../../utils/password";
-import { generateAccessToken } from "../../utils/jwt";
+import { prisma } from "../lib/prisma";
+import { hashPassword, comparePassword } from "../utils/password";
+import { generateAccessToken } from "../utils/jwt";
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 

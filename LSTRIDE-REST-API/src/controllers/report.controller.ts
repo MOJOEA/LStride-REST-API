@@ -1,14 +1,13 @@
 
 import { Request, Response } from "express";
 import { handleReportError } from "../Error/report.controller.error";
-import { getReports } from "../services/report.service";
-import { createReport, deleteReport, } from "../services/report.service";
+import { getReports, createReport, deleteReport } from "../services/report.service";
+import { getPagination } from "../utils/pagination";
 
 // ฟังก์ชัน: ดึงรายการ Report ทั้งหมด
 export const getReportsController = async (req: Request, res: Response) => {
   try {
-    const limit = Math.min(Math.max(Math.floor(Number(req.query.limit) || 20), 1), 100);
-    const start = Math.max(Math.floor(Number(req.query.start) || 0), 0);
+    const { limit, start } = getPagination(req.query, { floorLimit: true, floorStart: true });
 
     const reports = await getReports(limit, start);
 

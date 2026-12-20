@@ -2,7 +2,8 @@ import { Router } from "express";
 
 import { uploadProfileImage } from "../middleware/upload_profile.middleware";
 import { getUsersController, getUserByIdController } from "../controllers/user.controller";
-import { updateProfileController } from "../controllers/user.controller";
+import { updateProfileController, updateUserStatusController } from "../controllers/user.controller";
+import { requireAdmin } from "../middleware/requireAdmin.middleware";
 
 
 const router = Router();
@@ -21,6 +22,12 @@ router.put(
     "/:uid",
     uploadProfileImage.single("profileImage"),
     updateProfileController
+);
+
+router.patch(
+    "/:uid/status",
+    requireAdmin,
+    updateUserStatusController
 );
 
 export default router;
