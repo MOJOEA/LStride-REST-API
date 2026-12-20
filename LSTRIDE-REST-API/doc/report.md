@@ -9,3 +9,11 @@ Base URL: `http://localhost:3000` · ต้องใช้ Bearer token.
 | `DELETE` | `/api/report/:rid` | ลบ report | `rid` = report ID | ไม่มี | `200` `{ "message":"Report deleted successfully" }` |
 
 ตัวอย่างเต็ม: `POST http://localhost:3000/api/report/<post-id>` พร้อม reason. ไม่พบโพสต์/report จะส่ง error.
+
+## Request และ Success response
+
+`GET /api/report?limit=20&start=0` — Request ไม่มี body; Success response (`200`): `{"data":[{"id":"..."}]}` (admin เท่านั้น)
+
+`POST /api/report/:pid` — Request (`application/json`): `{"reason":"เหตุผล"}`; Success response (`201`): `{"message":"Report submitted successfully"}`
+
+`DELETE /api/report/:rid` — Request ไม่มี body; Success response (`200`): `{"message":"Report deleted successfully"}`

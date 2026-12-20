@@ -12,3 +12,15 @@ Base URL: `http://localhost:3000` · ต้องใช้ Bearer token. ตั�
 | `POST` | `/api/ClubMember/:clubId/invite` | เชิญสมาชิก | `clubId` | `{ "userId":"<target-user-id>" }` | `201` `{ "data": <notification> }` |
 
 ตัวอย่างเต็ม: `POST http://localhost:3000/api/ClubMember/<club-id>/join`. การเข้าร่วม/ออก/เตะ/เชิญซิงก์สมาชิกห้องแชตตามการทำงานของ server.
+
+## Request และ Success response
+
+`POST /api/ClubMember/:clubId/join` — Request ไม่มี body; Success response (`201`): `{"data":{"id":"..."}}`
+
+`DELETE /api/ClubMember/:clubId/leave` — Request ไม่มี body; Success response (`200`): `{"message":"Left club successfully"}` (อาจตอบ `Club deleted successfully` เมื่อ club ถูกลบ)
+
+`DELETE /api/ClubMember/:clubId/kick` และ `POST /api/ClubMember/:clubId/invite` — Request (`application/json`): `{"userId":"<target-user-id>"}`; สำเร็จตอบตามลำดับ `200` `{"message":"Member kicked successfully"}` และ `201` `{"data":{"id":"..."}}`
+
+`GET /api/ClubMember/:cid` — Request ไม่มี body; Success response (`200`): `{"data":[{"id":"...","user":{"id":"...","name":"..."}}]}`
+
+`GET /api/ClubMember/:clubId/history?limit=20&start=0` — Request ไม่มี body; Success response (`200`): `{"data":{"history":[],"limit":20,"start":0}}`

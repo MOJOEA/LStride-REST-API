@@ -9,3 +9,11 @@ Base URL: `http://localhost:3000` · ต้องใช้ Bearer token; จั�
 | `DELETE` | `/api/savedtemplate/:sid` | เอาออกจากรายการบันทึก | `sid` = saved record ID | ไม่มี | `200` `{ "message":"Template removed from saved list" }` |
 
 ตัวอย่างเต็ม: `POST http://localhost:3000/api/savedtemplate/<template-id>`. ผลรายการมี `sid` สำหรับลบ และ `id` สำหรับ template. บันทึกซ้ำหรือไม่พบ ID จะเกิด error.
+
+## Request และ Success response
+
+`GET /api/savedtemplate?limit=20&start=0` — Request ไม่มี body; Success response (`200`): `{"data":[{"sid":"...","id":"<template-id>"}]}`
+
+`POST /api/savedtemplate/:tid` — Request ไม่มี body; Success response (`201`): `{"message":"Template saved successfully"}`
+
+`DELETE /api/savedtemplate/:sid` — Request ไม่มี body; Success response (`200`): `{"message":"Template removed from saved list"}`

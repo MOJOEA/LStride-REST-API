@@ -10,3 +10,13 @@ Base URL: `http://localhost:3000` · ทุกเส้นทางต้อง�
 | `PATCH` | `/api/users/:uid/status` | เปลี่ยนสถานะผู้ใช้ (admin เท่านั้น) | `uid` = user ID | `{ "status":"ACTIVE" }` หรือ `{ "status":"SUSPENDED" }` | `200` `{ "message":"User status updated successfully" }` |
 
 ตัวอย่างเต็ม: `GET http://localhost:3000/api/users?name=Ann&limit=20&start=0`. `name`/`email` ค้นหาแบบไม่แยกตัวพิมพ์; status ไม่ถูกต้อง `400`. การแก้โปรไฟล์ต้องยืนยันรหัสผ่านปัจจุบัน; รูปส่งใน field `profileImage`.
+
+## Request และ Success response
+
+`GET /api/users?name=Ann&limit=20&start=0` — Request ไม่มี body; Success response (`200`): `{"data":[{"id":"...","name":"..."}]}`
+
+`GET /api/users/:uid` — Request ไม่มี body; Success response (`200`): `{"data":{"id":"...","name":"..."}}`
+
+`PUT /api/users/:uid` — Request (`multipart/form-data`): `currentPassword` (จำเป็น), `newPassword`, `name`, `gender`, `bio`, file `profileImage`; Success response (`200`): `{"message":"Profile updated successfully"}`
+
+`PATCH /api/users/:uid/status` — Request (`application/json`): `{"status":"ACTIVE"}` หรือ `{"status":"SUSPENDED"}`; admin เท่านั้น; Success response (`200`): `{"message":"User status updated successfully"}`

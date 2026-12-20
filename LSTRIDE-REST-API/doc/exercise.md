@@ -11,3 +11,15 @@ Base URL: `http://localhost:3000` · ทุกเส้นทางต้อง�
 | `DELETE` | `/api/exercises/:id` | ลบท่า (admin เท่านั้น) | `id` | ไม่มี | `200` `{ "message":"Exercise deleted successfully" }` |
 
 ตัวอย่างเต็ม: `GET http://localhost:3000/api/exercises?name=squat&level=beginner&limit=20`. รูปอัปโหลดเป็นไฟล์ภาพผ่าน field `images`; PUT จะเก็บรูปเดิมทั้งหมดหากไม่ส่ง `existingImages` และลบรูปเดิมที่ไม่อยู่ในรายการ `existingImages`.
+
+## Request และ Success response
+
+`GET /api/exercises?name=squat&limit=20` — Request ไม่มี body; Success response (`200`): `{"data":[{"id":"...","name":"...","primaryMuscles":[],"level":"...","category":"...","images":[]}]}`
+
+`GET /api/exercises/:id` — Request ไม่มี body; Success response (`200`): `{"data":{"id":"...","name":"...","force":"...","level":"...","mechanic":"...","equipment":"...","primaryMuscles":[],"secondaryMuscles":[],"instructions":[],"category":"...","images":[]}}`
+
+`POST /api/exercises` — Request (`multipart/form-data`): fields `name`, `level`, `category`, `primaryMuscles`, `secondaryMuscles`, `instructions` (array เป็น JSON string), `force`, `mechanic`, `equipment`; ไฟล์ภาพ field `images`; Success response (`201`): `{"data":{"id":"..."}}`
+
+`PUT /api/exercises/:id` — Request (`multipart/form-data`): ส่ง fields ที่แก้, arrays เป็น JSON string, `existingImages` เป็น JSON string และไฟล์ field `images`; Success response (`200`): `{"message":"Exercise updated successfully"}`
+
+`DELETE /api/exercises/:id` — Request ไม่มี body; Success response (`200`): `{"message":"Exercise deleted successfully"}`

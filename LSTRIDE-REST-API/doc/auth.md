@@ -1,12 +1,69 @@
 # Auth API
 
-Base URL ตัวอย่าง: `http://localhost:3000`. ส่ง JSON ด้วย `Content-Type: application/json`.
+Base URL: `http://localhost:3000` · register, login และ Google ไม่ต้องใช้ token; logout ต้องใช้ `Authorization: Bearer <token>`.
 
-| Method | Path ที่เรียก | ใช้ทำอะไร | Body | สำเร็จ |
-|---|---|---|---|---|
-| `POST` | `/api/auth/register` | สมัครสมาชิก | `{ "name":"ชื่อ", "gender":"...", "email":"user@example.com", "password":"อย่างน้อย 8 ตัว" }` | `201` `{ "data": <user> }` |
-| `POST` | `/api/auth/login` | เข้าระบบด้วยอีเมล | `{ "email":"user@example.com", "password":"...", "fcmtoken":"..." }` | `200` `{ "data": { ...user, "customtoken":"..." } }` |
-| `POST` | `/api/auth/google` | เข้าระบบด้วย Google | `{ "idToken":"<Google ID token>", "fcmtoken":"..." }` | `200` `{ "data": <user> }` |
-| `POST` | `/api/auth/logout` | ออกจากระบบ | `{ "fcmtoken":"..." }` (ส่งได้) | `200` `{ "message":"Logged out successfully" }` |
+## สมัครสมาชิก
 
-สามเส้นทางแรกไม่ต้องใช้ token; `/logout` ต้องมี `Authorization: Bearer <token>`. `fcmtoken` ต้องมีใน request ของ login และ Google login ตาม schema ปัจจุบัน. Register email ซ้ำ `409`; credential ผิด `401`; Google token ไม่ถูกต้อง `401`; account ไม่ active `403`. Email login ส่ง Firebase `customtoken`; Google login ส่ง access token ที่ได้จาก auth service.
+`POST /api/auth/register`
+
+Request (`application/json`):
+
+```json
+{"name":"ชื่อ","gender":"...","email":"user@example.com","password":"อย่างน้อย 8 ตัว"}
+```
+
+Success response (`201`):
+
+```json
+{"data":{"id":"...","user":{"id":"...","name":"ชื่อ","gender":"...","email":"user@example.com","profileImage":null,"role":"USER"},"accessToken":"..."}}
+```
+
+## เข้าสู่ระบบด้วยอีเมล
+
+`POST /api/auth/login`
+
+Request (`application/json`):
+
+```json
+{"email":"user@example.com","password":"...","fcmtoken":"<optional>"}
+```
+
+Success response (`200`):
+
+```json
+{"data":{"id":"...","user":{"id":"...","name":"ชื่อ","email":"user@example.com","profileImage":null,"role":"USER"},"accessToken":"...","customtoken":"..."}}
+```
+
+## เข้าสู่ระบบ/สมัครสมาชิกด้วย Google
+
+`POST /api/auth/google`
+
+Request (`application/json`):
+
+```json
+{"idToken":"<Google ID token>","fcmtoken":"<optional>"}
+```
+
+Success response (`200`): รูปแบบเดียวกับ login ปกติ รวม `customtoken`.
+
+```json
+{"data":{"id":"...","user":{"id":"...","name":"ชื่อ","email":"user@example.com","profileImage":null,"role":"USER"},"accessToken":"...","customtoken":"..."}}
+```
+
+## ออกจากระบบ
+
+`POST /api/auth/logout`
+
+Request (`application/json`):
+
+```json
+{"fcmtoken":"<optional>"}
+```
+
+Success response (`200`):
+
+```json
+{"message":"Logged out successfully"}
+```
+
+Email ซ้ำตอนสมัครตอบ `409`; ข้อมูลเข้าสู่ระบบไม่ถูกต้องตอบ `401`; บัญชีไม่ active ตอบ `403`.

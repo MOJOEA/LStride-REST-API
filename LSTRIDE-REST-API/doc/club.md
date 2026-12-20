@@ -11,3 +11,15 @@ Base URL: `http://localhost:3000` · ทุกเส้นทางต้อง�
 | `DELETE` | `/api/clubs/:clubId` | ลบ club | `clubId` | ไม่มี | `200` `{ "message":"Club deleted successfully" }` |
 
 ตัวอย่างเต็ม: `GET http://localhost:3000/api/clubs?name=Bangkok&me=true&limit=10&start=0` (ต้องแนบ token; ส่ง `me=true` เพื่อกรองเป็นสมาชิก รวมถึง owner). เมื่อ `me=false` หรือไม่ส่ง `me` จะได้รายการคลับทั่วไป; ใช้ `name` ร่วมกับ `me` ได้. รูปต้องเป็น image ไม่เกิน 5 MB ต่อไฟล์. ตอนแก้ไขส่ง path รูปเดิมเป็นค่า field หากไม่อัปโหลดรูปใหม่.
+
+## Request และ Success response
+
+`GET /api/clubs?name=Bangkok&me=true&limit=10&start=0` — Request ไม่มี body; Success response (`200`): `{"data":[{"id":"..."}]}`
+
+`GET /api/clubs/:clubId` — Request ไม่มี body; Success response (`200`): `{"data":{"id":"..."}}`
+
+`POST /api/clubs` — Request (`multipart/form-data`): `name`, `description`, `joinPolicy`, files `profileImage` และ `bannerImage`; Success response (`201`): `{"data":{"id":"..."}}`
+
+`PUT /api/clubs/:clubId` — Request (`multipart/form-data`): fields `name`, `description`, `joinPolicy`, `profileImage`, `bannerImage`; Success response (`200`): `{"message":"Club updated successfully"}`
+
+`DELETE /api/clubs/:clubId` — Request ไม่มี body; Success response (`200`): `{"message":"Club deleted successfully"}`
