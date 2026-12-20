@@ -2,7 +2,7 @@
 import { Request, Response } from "express";
 import { handleUserError } from "../Error/user.controller.error";
 import { UserStatus } from "@prisma/client";
-import { updateProfile, getUsers, getUserById } from "../services/user.service";
+import { updateProfile, getUsers, getUserById, updateUserStatus } from "../services/user.service";
 import { getPagination } from "../utils/pagination";
 import { isEnumValue } from "../utils/isEnumValue";
 
@@ -57,5 +57,21 @@ export const updateProfileController = async (req: Request, res: Response) => {
     return res.status(200).json({ message: "Profile updated successfully" });
   } catch (error) {
     return handleUserError(res, error, "updateProfileController");
+  }
+};
+
+export const updateUserStatusController = async (req: Request, res: Response) => {
+  try {
+    const { uid } = req.params;
+    const { status } = req.body;
+
+    if (!isEnumValue(UserStatus, status)) {
+      return res.status(400).json({ message: "Invalid user status" });
+    }
+
+    await updateUserStatus(uid as string, status);
+    return res.status(200).json({ message: "User status updated successfully" });
+  } catch (error) {
+    return handleUserError(res, error, "updateUserStatusController");
   }
 };

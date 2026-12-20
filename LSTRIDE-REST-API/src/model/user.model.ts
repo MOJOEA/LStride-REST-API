@@ -31,6 +31,7 @@ export const formatUser = (user: UserProfilePayload) => ({
 
 export type UserProfilePayload = Prisma.UserGetPayload<{ select: typeof userProfileSelect }>;
 export const userPasswordSelect = { id: true, password: true } satisfies Prisma.UserSelect;
+export const userStatusSelect = { id: true, status: true } satisfies Prisma.UserSelect;
 
 // datatypeModel
 export type UserListOptions = {
