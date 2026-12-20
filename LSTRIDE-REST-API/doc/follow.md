@@ -16,3 +16,31 @@ Base URL: `http://localhost:3000` · ต้องใช้ Bearer token.
 ทุกเส้นทางไม่มี request body. `POST /api/follow/:uid` ตอบ (`201`) `{"message":"Followed successfully"}`; `DELETE /api/follow/:uid` ตอบ (`200`) `{"message":"Unfollowed successfully"}`.
 
 `GET /api/follow/following/:uid?limit=20&start=0` ตอบ (`200`) `{"message":"Following users retrieved successfully"}`; `GET /api/follow/follower/:uid?limit=20&start=0` ตอบ (`200`) `{"message":"Followers retrieved successfully"}`.
+
+## ตัวอย่าง Postman
+
+Request: `POST http://localhost:3000/api/follow/<user-id>`; Authorization: Bearer token; Body: ไม่มี
+
+Success response (`201`):
+
+```json
+{"message":"Followed successfully"}
+```
+
+Unfollow: `DELETE /api/follow/<user-id>` → (`200`) `{"message":"Unfollowed successfully"}`. Following/follower GET ใช้ URL ตามตารางและ query `limit`, `start`; ทุกเส้นไม่มี body.
+
+Request: `GET http://localhost:3000/api/follow/following/<user-id>?limit=20&start=0`; Body: ไม่มี
+
+Success response (`200`):
+
+```json
+{"message":"Following users retrieved successfully"}
+```
+
+Request: `GET http://localhost:3000/api/follow/follower/<user-id>?limit=20&start=0`; Body: ไม่มี
+
+Success response (`200`):
+
+```json
+{"message":"Followers retrieved successfully"}
+```

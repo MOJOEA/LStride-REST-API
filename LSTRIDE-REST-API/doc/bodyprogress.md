@@ -18,3 +18,40 @@ Base URL: `http://localhost:3000` · ทุกเส้นทางต้อง�
 `POST /api/bodyprogress/:date` — Request (`multipart/form-data`): `weight`, `height`, `recordedAt`, file `photo`; Success response (`201`): `{"data":{"id":"..."}}`
 
 `PUT /api/bodyprogress/:bid` — Request (`multipart/form-data`): ส่ง field ที่แก้ `weight`, `height`, `recordedAt`, file `photo`; Success response (`200`): `{"message":"Body progress updated successfully"}`
+
+## ตัวอย่าง GET
+
+Request: `GET http://localhost:3000/api/bodyprogress/2026-12`; Body: ไม่มี
+
+Success response (`200`):
+
+```json
+{"data":[{"id":"progress-id","weight":68.5,"height":172,"recordedAt":"2026-12-21T00:00:00.000Z","photo":null}]}
+```
+
+## ตัวอย่าง Postman: สร้าง progress
+
+Method/URL: `POST http://localhost:3000/api/bodyprogress/2026-12`; Authorization: Bearer token; Body: `form-data`
+
+| Key | Type | Value ตัวอย่าง |
+|---|---|---|
+| `weight` | Text | `68.5` |
+| `height` | Text | `172` |
+| `recordedAt` | Text | `2026-12-21` |
+| `photo` | File | เลือกรูปภาพ |
+
+Success response (`201`):
+
+```json
+{"data":{"id":"progress-id"}}
+```
+
+## ตัวอย่าง Postman: แก้ progress
+
+Method/URL: `PUT http://localhost:3000/api/bodyprogress/<progress-id>`; Authorization: Bearer token; Body: `form-data` ส่งเฉพาะ field ที่ต้องการแก้
+
+Success response (`200`):
+
+```json
+{"message":"Body progress updated successfully"}
+```

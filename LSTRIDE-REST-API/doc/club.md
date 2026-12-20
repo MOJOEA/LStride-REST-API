@@ -23,3 +23,43 @@ Base URL: `http://localhost:3000` · ทุกเส้นทางต้อง�
 `PUT /api/clubs/:clubId` — Request (`multipart/form-data`): fields `name`, `description`, `joinPolicy`, `profileImage`, `bannerImage`; Success response (`200`): `{"message":"Club updated successfully"}`
 
 `DELETE /api/clubs/:clubId` — Request ไม่มี body; Success response (`200`): `{"message":"Club deleted successfully"}`
+
+## ตัวอย่าง GET clubs
+
+Request: `GET http://localhost:3000/api/clubs?name=Bangkok&me=true&limit=10&start=0`; Authorization: Bearer token; Body: ไม่มี
+
+Success response (`200`):
+
+```json
+{"data":[{"id":"club-id","name":"Bangkok Runners","description":"กลุ่มวิ่งในกรุงเทพฯ","profileImage":null,"bannerImage":null}]}
+```
+
+## ตัวอย่าง GET club ตาม ID
+
+Request: `GET http://localhost:3000/api/clubs/<club-id>`; Authorization: Bearer token; Body: ไม่มี
+
+Success response (`200`):
+
+```json
+{"data":{"id":"club-id","name":"Bangkok Runners","description":"กลุ่มวิ่งในกรุงเทพฯ","profileImage":null,"bannerImage":null}}
+```
+
+## ตัวอย่าง Postman: สร้าง club
+
+Method/URL: `POST http://localhost:3000/api/clubs`; Authorization: Bearer token; Body: `form-data`
+
+| Key | Type | Value ตัวอย่าง |
+|---|---|---|
+| `name` | Text | `Bangkok Runners` |
+| `description` | Text | `กลุ่มวิ่งในกรุงเทพฯ` |
+| `joinPolicy` | Text | `PUBLIC` |
+| `profileImage` | File | เลือกรูปโปรไฟล์ |
+| `bannerImage` | File | เลือกรูปแบนเนอร์ |
+
+Success response (`201`):
+
+```json
+{"data":{"id":"club-id","name":"Bangkok Runners","description":"กลุ่มวิ่งในกรุงเทพฯ"}}
+```
+
+GET ใช้ `GET /api/clubs?name=Bangkok&me=true&limit=10&start=0` หรือ `GET /api/clubs/<club-id>` (ไม่มี body); PUT ใช้ form-data แบบเดียวกับการสร้างและตอบ `{"message":"Club updated successfully"}`; DELETE ไม่มี bodyและตอบ `{"message":"Club deleted successfully"}`.

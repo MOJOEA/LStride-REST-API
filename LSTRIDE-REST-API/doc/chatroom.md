@@ -15,3 +15,13 @@ Base URL: `http://localhost:3000` · ต้องใช้ Bearer token.
 ```json
 {"data":[{"id":"..."}]}
 ```
+
+## ตัวอย่าง Postman
+
+Request: `GET http://localhost:3000/api/chatroom?limit=20&start=0&name=Stride`; Authorization: Bearer token; Body: ไม่มี
+
+Success response (`200`):
+
+```json
+{"data":[{"id":"chat-id","name":"Workout group","lastMessage":"Hello"}]}
+```

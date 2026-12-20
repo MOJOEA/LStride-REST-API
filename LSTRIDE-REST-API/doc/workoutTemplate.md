@@ -23,3 +23,39 @@ Base URL: `http://localhost:3000` · ทุกเส้นทางต้อง�
 `PUT /api/workout-templates/:id` — Request (`application/json`): `{"name":"โปรแกรมฝึก","description":"...","visibility":"PUBLIC"}`; Success response (`200`): `{"message":"Workout template updated successfully"}`
 
 `DELETE /api/workout-templates/:id` — Request ไม่มี body; Success response (`200`): `{"message":"Workout template deleted successfully"}`
+
+## ตัวอย่าง Postman: สร้าง template
+
+Method/URL: `POST http://localhost:3000/api/workout-templates`; Authorization: Bearer token; Body (`application/json`):
+
+```json
+{"name":"เริ่มต้นออกกำลังกาย","description":"ฝึกทั้งตัว 3 วันต่อสัปดาห์","visibility":"PUBLIC"}
+```
+
+Success response (`201`):
+
+```json
+{"data":{"id":"template-id","name":"เริ่มต้นออกกำลังกาย","description":"ฝึกทั้งตัว 3 วันต่อสัปดาห์","visibility":"PUBLIC"}}
+```
+
+GET รายการใช้ query ได้; GET ตาม ID และ DELETE ไม่มี body. PUT ใช้ JSON fields `name`, `description`, `visibility` และตอบ `{"message":"Workout template updated successfully"}`.
+
+## ตัวอย่าง GET templates
+
+Request: `GET http://localhost:3000/api/workout-templates?limit=20&following=true`; Authorization: Bearer token; Body: ไม่มี
+
+Success response (`200`):
+
+```json
+{"data":[{"id":"template-id","name":"เริ่มต้นออกกำลังกาย","description":"ฝึกทั้งตัว","visibility":"PUBLIC"}]}
+```
+
+## ตัวอย่าง GET template ตาม ID
+
+Request: `GET http://localhost:3000/api/workout-templates/<template-id>`; Authorization: Bearer token; Body: ไม่มี
+
+Success response (`200`):
+
+```json
+{"data":{"template":{"id":"template-id","name":"เริ่มต้นออกกำลังกาย","visibility":"PUBLIC"},"exercise":[]}}
+```

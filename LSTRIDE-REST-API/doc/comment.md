@@ -18,3 +18,29 @@ Base URL: `http://localhost:3000` · ต้องใช้ Bearer token.
 `GET /api/comments/:postId` — Request ไม่มี body; Success response (`200`): `{"data":[{"id":"...","content":"..."}]}`
 
 `DELETE /api/comments/:commentId` — Request ไม่มี body; Success response (`200`): `{"message":"Comment deleted successfully"}`
+
+## ตัวอย่าง Postman
+
+`POST http://localhost:3000/api/comments/<post-id>` · Body (`application/json`):
+
+```json
+{"content":"วันนี้ทำได้ดีมาก"}
+```
+
+Success response (`201`):
+
+```json
+{"data":{"id":"comment-id","content":"วันนี้ทำได้ดีมาก"}}
+```
+
+PUT ใช้ JSON body `{"content":"ข้อความที่แก้"}` และตอบ `{"message":"Comment updated successfully"}`; GET และ DELETE ไม่มี body.
+
+## ตัวอย่าง GET comments
+
+Request: `GET http://localhost:3000/api/comments/<post-id>`; Authorization: Bearer token; Body: ไม่มี
+
+Success response (`200`):
+
+```json
+{"data":[{"id":"comment-id","content":"วันนี้ทำได้ดีมาก","userId":"user-id"}]}
+```

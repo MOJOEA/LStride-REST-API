@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { askExerciseAssistant, findExercisesFromEquipmentImage } from "../services/ai.service";
+import { askExerciseAssistant, findExercisesFromEquipmentImage, translateEnglishToThai } from "../services/ai.service";
 
 export const askExerciseAssistantController = async (req: Request, res: Response) => {
   const message = req.body?.message;
@@ -26,5 +26,20 @@ export const findExercisesFromImageController = async (req: Request, res: Respon
   } catch (error) {
     console.error("Exercise image search error:", error);
     return res.status(503).json({ message: "Unable to search exercises from image" });
+  }
+};
+
+export const translateEnglishToThaiController = async (req: Request, res: Response) => {
+  const text = req.body?.text;
+  if (typeof text !== "string" || !text.trim()) {
+    return res.status(400).json({ message: "Text is required" });
+  }
+
+  try {
+    const translatedText = await translateEnglishToThai(text.trim());
+    return res.status(200).json({ data: { translatedText } });
+  } catch (error) {
+    console.error("Google Translate error:", error);
+    return res.status(503).json({ message: "Translation service is unavailable" });
   }
 };

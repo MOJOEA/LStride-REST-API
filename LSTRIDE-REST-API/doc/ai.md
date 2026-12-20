@@ -33,6 +33,36 @@ Success response (`200`):
 
 The assistant is prompted to provide concise, safe exercise guidance in Thai. It does not diagnose medical conditions. An empty or missing `message` returns `400`; an unavailable Gemini service returns `503`.
 
+## Translate English to Thai
+
+`POST /api/ai/translate`
+
+Configure a Google Cloud Translation API key in `.env`:
+
+```env
+GOOGLE_TRANSLATE_API_KEY=<your Google Cloud Translation API key>
+```
+
+Request (`application/json`):
+
+```json
+{
+  "text": "Build strength with a balanced workout plan."
+}
+```
+
+Success response (`200`):
+
+```json
+{
+  "data": {
+    "translatedText": "สร้างความแข็งแรงด้วยแผนการออกกำลังกายที่สมดุล"
+  }
+}
+```
+
+This endpoint uses Google Cloud Translation Basic v2 with source language `en`, target language `th`, and plain text format. An empty or missing `text` returns `400`; an unavailable translation service returns `503`.
+
 ## Find exercises from equipment image
 
 `POST /api/ai/exercises-from-image`
@@ -64,6 +94,6 @@ Success response (`200`):
 }
 ```
 
-The service loads the available exercises from the database, sends their IDs and relevant attributes together with the image to Gemini, then keeps only IDs that exist in that database result. The response contains the exercise summary fields defined by `exerciseSummarySelect`; the internal `equipment` field is used for matching but omitted from the response. An omitted image returns `400`; an unavailable Gemini service or invalid Gemini response returns `503`.
+The service processes the image in two steps. First, Gemini identifies equipment from the distinct `equipment` values already in the database. The API validates those values against the database options, then queries only exercises that use the identified equipment. Second, Gemini selects compatible exercise IDs from this smaller candidate list. IDs are validated against the query result before returning the exercise summary fields defined by `exerciseSummarySelect`; the internal `equipment` field is omitted. Gemini is asked to return structured JSON and at most 30 exercise IDs. An omitted image returns `400`; an unavailable Gemini service or invalid Gemini response returns `503`.
 
-The full exercise catalog is sent to Gemini for each image search. Large catalogs may increase response time and token usage. The results depend on image quality and Gemini's interpretation of the equipment.
+This avoids sending the full exercise catalog (about 750 entries) on every request. The response still depends on image quality and Gemini's equipment identification and exercise selection.

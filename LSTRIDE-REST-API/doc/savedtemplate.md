@@ -17,3 +17,25 @@ Base URL: `http://localhost:3000` · ต้องใช้ Bearer token; จั�
 `POST /api/savedtemplate/:tid` — Request ไม่มี body; Success response (`201`): `{"message":"Template saved successfully"}`
 
 `DELETE /api/savedtemplate/:sid` — Request ไม่มี body; Success response (`200`): `{"message":"Template removed from saved list"}`
+
+## ตัวอย่าง Postman
+
+Request: `POST http://localhost:3000/api/savedtemplate/<template-id>`; Authorization: Bearer token; Body: ไม่มี
+
+Success response (`201`):
+
+```json
+{"message":"Template saved successfully"}
+```
+
+รายการที่บันทึก: `GET /api/savedtemplate?limit=20&start=0` ไม่มี body และตอบ `{"data":[{"sid":"saved-id","id":"template-id"}]}`. ลบด้วย `DELETE /api/savedtemplate/<saved-id>` ไม่มี body.
+
+## ตัวอย่าง GET saved templates
+
+Request: `GET http://localhost:3000/api/savedtemplate?limit=20&start=0`; Authorization: Bearer token; Body: ไม่มี
+
+Success response (`200`):
+
+```json
+{"data":[{"sid":"saved-id","id":"template-id","name":"โปรแกรมฝึก"}]}
+```

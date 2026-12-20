@@ -17,3 +17,29 @@ Base URL: `http://localhost:3000` · ต้องใช้ Bearer token.
 `POST /api/report/:pid` — Request (`application/json`): `{"reason":"เหตุผล"}`; Success response (`201`): `{"message":"Report submitted successfully"}`
 
 `DELETE /api/report/:rid` — Request ไม่มี body; Success response (`200`): `{"message":"Report deleted successfully"}`
+
+## ตัวอย่าง Postman: รายงานโพสต์
+
+Method/URL: `POST http://localhost:3000/api/report/<post-id>`; Authorization: Bearer token; Body (`application/json`):
+
+```json
+{"reason":"เนื้อหาไม่เหมาะสม"}
+```
+
+Success response (`201`):
+
+```json
+{"message":"Report submitted successfully"}
+```
+
+GET รายงานต้องใช้ token admin; DELETE ไม่มี body และต้องใช้ report ID.
+
+## ตัวอย่าง GET reports
+
+Request: `GET http://localhost:3000/api/report?limit=20&start=0`; Authorization: Bearer token admin; Body: ไม่มี
+
+Success response (`200`):
+
+```json
+{"data":[{"id":"report-id","reason":"เนื้อหาไม่เหมาะสม","status":"PENDING","postId":"post-id"}]}
+```

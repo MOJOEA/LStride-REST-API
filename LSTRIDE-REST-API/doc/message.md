@@ -23,3 +23,17 @@ Success response (`200`):
 ```json
 {"message":"Message sent successfully"}
 ```
+
+## ตัวอย่าง Postman
+
+Method/URL: `POST http://localhost:3000/api/message/<chat-id>`; Authorization: Bearer token; Body (`application/json`):
+
+```json
+{"text":"สวัสดีครับ","imageUrl":"https://example.com/photo.jpg"}
+```
+
+Success response (`200`):
+
+```json
+{"message":"Message sent successfully"}
+```

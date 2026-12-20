@@ -23,3 +23,60 @@ Base URL: `http://localhost:3000` · ต้องใช้ Bearer token. รู�
 `PUT /api/posts/:id` — Request (`multipart/form-data`): fields `title`, `content`, `clubId`, `workoutTemplateId`, `existingImages`, files field `images`; Success response (`200`): `{"message":"Post updated successfully"}`
 
 `DELETE /api/post/:pid` — Request ไม่มี body; Success response (`200`): `{"message":"Post deleted successfully"}`
+
+## ตัวอย่าง Postman: สร้างโพสต์
+
+Method/URL: `POST http://localhost:3000/api/posts`; Authorization: Bearer token; Body: `form-data`
+
+| Key | Type | Value ตัวอย่าง |
+|---|---|---|
+| `title` | Text | `Workout day` |
+| `content` | Text | `วันนี้ฝึกขา` |
+| `workoutTemplateId` | Text | `<template-id>` (ถ้ามี) |
+| `images` | File | เลือกรูป (เพิ่มได้หลายไฟล์ สูงสุด 10) |
+
+Success response (`201`):
+
+```json
+{"data":{"id":"post-id","title":"Workout day","content":"วันนี้ฝึกขา","workoutTemplate":null}}
+```
+
+GET `/api/posts?limit=20&start=0` และ GET `/api/posts/<post-id>` ไม่มี body; PUT ใช้ form-data ส่ง fields ที่แก้และ `existingImages` (JSON array ของ path ที่เก็บไว้); DELETE `/api/post/<post-id>` ไม่มี body.
+
+## GET `GET /api/posts`
+
+Request: `GET http://localhost:3000/api/posts?limit=20&start=0`; Authorization: Bearer token; Body: ไม่มี
+
+Success response (`200`):
+
+```json
+{
+  "data": [
+    {
+      "id": "post-id",
+      "title": "Workout day",
+      "content": "วันนี้ฝึกขา",
+      "likethis": false,
+      "workoutTemplate": null
+    }
+  ]
+}
+```
+
+## GET `GET /api/posts/:id`
+
+Request: `GET http://localhost:3000/api/posts/<post-id>`; Authorization: Bearer token; Body: ไม่มี
+
+Success response (`200`):
+
+```json
+{
+  "data": {
+    "id": "post-id",
+    "title": "Workout day",
+    "content": "วันนี้ฝึกขา",
+    "likethis": false,
+    "workoutTemplate": null
+  }
+}
+```

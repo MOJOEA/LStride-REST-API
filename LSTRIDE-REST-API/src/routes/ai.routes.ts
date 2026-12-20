@@ -1,6 +1,6 @@
 import { Router } from "express";
 import multer from "multer";
-import { askExerciseAssistantController, findExercisesFromImageController } from "../controllers/ai.controller";
+import { askExerciseAssistantController, findExercisesFromImageController, translateEnglishToThaiController } from "../controllers/ai.controller";
 
 const router = Router();
 const uploadImage = multer({
@@ -14,5 +14,6 @@ const uploadImage = multer({
 
 router.post("/chat", askExerciseAssistantController);
 router.post("/exercises-from-image", uploadImage.single("image"), findExercisesFromImageController);
+router.post("/translate", translateEnglishToThaiController);
 
 export default router;

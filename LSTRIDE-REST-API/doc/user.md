@@ -20,3 +20,39 @@ Base URL: `http://localhost:3000` · ทุกเส้นทางต้อง�
 `PUT /api/users/:uid` — Request (`multipart/form-data`): `currentPassword` (จำเป็น), `newPassword`, `name`, `gender`, `bio`, file `profileImage`; Success response (`200`): `{"message":"Profile updated successfully"}`
 
 `PATCH /api/users/:uid/status` — Request (`application/json`): `{"status":"ACTIVE"}` หรือ `{"status":"SUSPENDED"}`; admin เท่านั้น; Success response (`200`): `{"message":"User status updated successfully"}`
+
+## ตัวอย่าง Postman: เปลี่ยนสถานะ
+
+Method/URL: `PATCH http://localhost:3000/api/users/<user-id>/status`; Authorization: Bearer token admin; Body (`application/json`):
+
+```json
+{"status":"SUSPENDED"}
+```
+
+Success response (`200`):
+
+```json
+{"message":"User status updated successfully"}
+```
+
+อ่าน users/profile ใช้ GET และไม่มี body. แก้โปรไฟล์ใช้ PUT `form-data` โดยต้องส่ง `currentPassword` และแนบ `profileImage` เป็น File หากต้องการเปลี่ยนรูป.
+
+## ตัวอย่าง GET users
+
+Request: `GET http://localhost:3000/api/users?name=Ann&limit=20&start=0`; Authorization: Bearer token; Body: ไม่มี
+
+Success response (`200`):
+
+```json
+{"data":[{"id":"user-id","name":"Ann","email":"ann@example.com","profileImage":null,"role":"USER"}]}
+```
+
+## ตัวอย่าง GET user ตาม ID
+
+Request: `GET http://localhost:3000/api/users/<user-id>`; Authorization: Bearer token; Body: ไม่มี
+
+Success response (`200`):
+
+```json
+{"data":{"id":"user-id","name":"Ann","email":"ann@example.com","profileImage":null,"bio":null}}
+```
