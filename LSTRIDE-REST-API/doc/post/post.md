@@ -4,8 +4,8 @@ Base URL: `http://localhost:3000` · ต้องใช้ Bearer token. รู�
 
 | Method | Path ที่เรียก | ใช้ทำอะไร | Query / Path | Body | สำเร็จ |
 |---|---|---|---|---|---|
-| `GET` | `/api/posts` | ดึง feed | `cid` club, `uid` ผู้สร้าง, `limit` default 20 (1–100), `start` default 0 | ไม่มี | `200` `{ "data": [...] }` มี `likethis`; โพสต์ที่ผูก Workout Template จะมี `workoutTemplate` ตาม `workoutTemplateSelect` |
-| `GET` | `/api/posts/:id` | อ่านโพสต์ | `id` = post ID | ไม่มี | `200` `{ "data": <post> }`; โพสต์ที่ผูก Workout Template จะมี `workoutTemplate` ตาม `workoutTemplateSelect` |
+| `GET` | `/api/posts` | ดึง feed | `cid` club, `uid` ผู้สร้าง, `limit` default 20 (1–100), `start` default 0 | ไม่มี | `200` `{ "data": [...] }` มี `likethis`, `reportthis`, `_count.comments`; โพสต์ที่ผูก Workout Template จะมี `workoutTemplate` ตาม `workoutTemplateSelect` |
+| `GET` | `/api/posts/:id` | อ่านโพสต์ | `id` = post ID | ไม่มี | `200` `{ "data": <post> }` มี `likethis`, `reportthis`, `_count.comments`; โพสต์ที่ผูก Workout Template จะมี `workoutTemplate` ตาม `workoutTemplateSelect` |
 | `POST` | `/api/posts` | สร้างโพสต์ | ไม่มี | multipart: `content` (จำเป็น), `title`, `clubId`, `workoutTemplateId`, files `images` สูงสุด 10 | `201` `{ "data": <post> }` |
 | `PUT` | `/api/posts/:id` | แก้โพสต์เจ้าของ | `id` = post ID | multipart: `title`, `content`, `clubId`, `workoutTemplateId`, `existingImages`, files `images` | `200` `{ "message":"Post updated successfully" }` |
 | `DELETE` | `/api/post/:pid` | ลบโพสต์เจ้าของหรือ admin (ประกาศใน `app.ts`) | `pid` = post ID | ไม่มี | `200` `{ "message":"Post deleted successfully" }` |
@@ -86,9 +86,11 @@ Success response (`200`):
                 }
             },
             "_count": {
-                "likes": 0
+                "likes": 0,
+                "comments": 0
             },
-            "likethis": false
+            "likethis": false,
+            "reportthis": false
         }
   ]
 }
@@ -136,11 +138,13 @@ Success response (`200`):
             }
         },
         "_count": {
-            "likes": 0
+            "likes": 0,
+            "comments": 0
         },
-        "likethis": false
+        "likethis": false,
+        "reportthis": false
     }
 }
 ```
 
-ฟิลด์ในตัวอย่างอิง `postSelect` และ `workoutTemplateSelect`; feed ใช้ `postListSelect` ซึ่งเพิ่ม `likes` ภายในเพื่อคำนวณ `likethis` และส่ง `_count.comments` เพิ่มเมื่อกรองด้วย `uid`. `likes` ภายในไม่ถูกส่งกลับใน response.
+ฟิลด์ในตัวอย่างอิง `postSelect` และ `workoutTemplateSelect`; `postListSelect` ใช้ `likes` ภายในเพื่อคำนวณ `likethis` และนับคอมเมนต์ใน `_count.comments`. `reportthis` เป็น `null` เมื่อเป็นโพสต์ของผู้ใช้ปัจจุบัน; มิฉะนั้นเป็น `true` หรือ `false`. `likes` ภายในไม่ถูกส่งกลับใน response.

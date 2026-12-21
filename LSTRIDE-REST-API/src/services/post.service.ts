@@ -20,13 +20,21 @@ export const getPosts = async ( myid: string | undefined, limit: number, start: 
     skip: start,
     take: limit,
     orderBy: { createdAt: "desc" },
-    select: postListSelect(myid, Boolean(uid)),
+    select: postListSelect(myid),
   });
 
-  return posts.map((post) => {
-    const { likes, ...postData } = post;
-    return { ...postData, likethis: Array.isArray(likes) && Boolean(likes.length) };
-  });
+  const postIds = posts.map(({ id }) => id);
+  const reports = postIds.length && myid
+    ? await prisma.report.findMany({ where: { reporterId: myid, postId: { in: postIds } }, select: { postId: true } })
+    : [];
+  const reportedPostIds = new Set(reports.map(({ postId }) => postId));
+
+  return posts.map(({ likes, creatorId, ...post }) => ({
+    ...post,
+    creatorId,
+    likethis: Array.isArray(likes) && Boolean(likes.length),
+    reportthis: creatorId === myid ? null : reportedPostIds.has(post.id),
+  }));
 };
 
 
@@ -39,8 +47,17 @@ export const getPostById = async (postId: string, userId?: string) => {
   });
   if (!post) return null;
 
-  const likethis = userId ? await getLikeThis(userId, postId) : false;
-  return { ...post, likethis };
+  const [likethis, reported] = userId
+    ? await Promise.all([
+        getLikeThis(userId, postId),
+        prisma.report.findFirst({ where: { reporterId: userId, postId }, select: { id: true } }),
+      ])
+    : [false, null];
+  return {
+    ...post,
+    likethis,
+    reportthis: post.creatorId === userId ? null : Boolean(reported),
+  };
 };
 
 

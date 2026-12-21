@@ -7,6 +7,6 @@ const router = Router();
 
 router.get("/", requireAdmin, getReportsController);
 router.post("/:pid", createReportController);
-router.delete("/:rid", deleteReportController);
+router.delete("/:pid", deleteReportController);
 
 export default router;

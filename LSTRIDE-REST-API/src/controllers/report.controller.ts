@@ -40,8 +40,7 @@ export const createReportController = async (req: Request, res: Response) => {
 // ฟังก์ชัน: ลบ Report
 export const deleteReportController = async (req: Request, res: Response) => {
   try {
-    const { rid } = req.params;
-    await deleteReport(rid as string);
+    await deleteReport(req.user!.id, req.params.pid as string);
 
     return res.status(200).json({
       message: "Report deleted successfully",
