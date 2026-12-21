@@ -23,9 +23,9 @@ export const createReport = async (...[reporterId, postId, reason]: CreateReport
 };
 
 // ฟังก์ชัน: ลบ Report
-export const deleteReport = async (rid: string) => {
-  const report = await prisma.report.findUnique({ where: { id: rid } });
+export const deleteReport = async (reporterId: string, postId: string) => {
+  const report = await prisma.report.findFirst({ where: { reporterId, postId } });
   if (!report) throw new Error("REPORT_NOT_FOUND");
 
-  return prisma.report.delete({ where: { id: rid } });
+  return prisma.report.delete({ where: { id: report.id } });
 };

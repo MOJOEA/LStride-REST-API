@@ -13,13 +13,7 @@ Base URL: `http://localhost:3000` · ต้องใช้ Bearer token.
 
 ## Request และ Success response
 
-`POST /api/comments/:postId` และ `PUT /api/comments/:commentId` — Request (`application/json`): `{"content":"ข้อความ"}`; Success response ตามลำดับ (`201`) `{"data":{"id":"..."}}` และ (`200`) `{"message":"Comment updated successfully"}`
-
-`GET /api/comments/:postId` — Request ไม่มี body; Success response (`200`): `{"data":[{"id":"...","content":"..."}]}`
-
-`DELETE /api/comments/:commentId` — Request ไม่มี body; Success response (`200`): `{"message":"Comment deleted successfully"}`
-
-## ตัวอย่าง Postman
+## POST `POST /api/comments/:postId`
 
 `POST http://localhost:3000/api/comments/<post-id>` · Body (`application/json`):
 
@@ -27,20 +21,41 @@ Base URL: `http://localhost:3000` · ต้องใช้ Bearer token.
 {"content":"วันนี้ทำได้ดีมาก"}
 ```
 
-Success response (`201`):
+## PUT `POST /api/comments/:commentId`
+
+`PUT http://localhost:3000/api/comments/<comment-id>` · Body (`application/json`):
 
 ```json
-{"data":{"id":"comment-id","content":"วันนี้ทำได้ดีมาก"}}
+{"content":"วันนี้ทำได้ดีมาก แก้ไข"}
 ```
 
-PUT ใช้ JSON body `{"content":"ข้อความที่แก้"}` และตอบ `{"message":"Comment updated successfully"}`; GET และ DELETE ไม่มี body.
+## DELETE `POST /api/comments/:commentId`
 
-## ตัวอย่าง GET comments
+`DELETE /api/comments/:commentId` — Request ไม่มี body; Success response (`200`): `{"message":"Comment deleted successfully"}`
+
+## GET `GET /api/comments/:postId`
 
 Request: `GET http://localhost:3000/api/comments/<post-id>`; Authorization: Bearer token; Body: ไม่มี
 
 Success response (`200`):
 
 ```json
-{"data":[{"id":"comment-id","content":"วันนี้ทำได้ดีมาก","userId":"user-id"}]}
+{"data":
+    [
+        {
+            "id":"comment-id",
+            "userId":"user-id",
+            "postId":"post-id",
+            "content":"วันนี้ทำได้ดีมาก",
+            "createdAt":"2026-12-21T10:00:00.000Z",
+            "updatedAt":"2026-12-21T10:00:00.000Z",
+            "user":{
+                "id":"user-id",
+                "name":"Ann",
+                "email":"ann@example.com",
+                "profileImage":null
+            }
+        }
+    ]
+}
 ```

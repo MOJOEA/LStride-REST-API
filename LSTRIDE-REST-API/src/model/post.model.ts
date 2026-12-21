@@ -14,14 +14,14 @@ export const postSelect = {
   updatedAt: true,
   creator: { select: userSummarySelect },
   workoutTemplate: { select: workoutTemplateSelect },
-  _count: { select: { likes: true } },
+  _count: { select: { likes: true, comments: true } },
 } satisfies Prisma.PostSelect;
 
 export const postLikeIdSelect = { id: true } satisfies Prisma.LikeSelect;
 
-export const postListSelect = (userId?: string, byUser = false) => ({
+export const postListSelect = (userId?: string) => ({
   ...postSelect,
-  _count: { select: { likes: true, ...(byUser && { comments: true }) } },
+  _count: { select: { likes: true, comments: true } },
   ...(userId && { likes: { where: { userId }, select: { userId: true } } }),
 }) satisfies Prisma.PostSelect;
 

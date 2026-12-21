@@ -12,7 +12,7 @@ export const getWorkoutTemplateByIdController = async (req: Request, res: Respon
   try {
     const { templateId } = req.params;
     // @ts-ignore
-    const result = await getWorkoutTemplateById(templateId);
+    const result = await getWorkoutTemplateById(templateId, req.user!.id);
 
     return res.status(200).json({ data: result });
   } catch (error) {
@@ -79,6 +79,7 @@ export const getWorkoutTemplatesController = async (req: Request, res: Response)
   try {
     const userId = req.user!.id;
     const { limit } = getPagination(req.query);
+    const name = typeof req.query.name === "string" ? req.query.name.trim() : undefined;
     const me = req.query.me === "true";
     const following = req.query.following === "true";
 
@@ -86,7 +87,7 @@ export const getWorkoutTemplatesController = async (req: Request, res: Response)
       return res.status(400).json({ message: "me and following cannot both be true" });
     }
 
-    const templates = await getWorkoutTemplatesForUser(userId, limit, me ? "me" : following ? "following" : "all");
+    const templates = await getWorkoutTemplatesForUser(userId, limit, me ? "me" : following ? "following" : "all", name);
 
     return res.status(200).json({ data: templates });
   } catch (error) {

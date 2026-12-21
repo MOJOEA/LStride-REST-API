@@ -23,5 +23,5 @@ Request: `GET http://localhost:3000/api/notification?limit=20&start=0`; Authoriz
 Success response (`200`):
 
 ```json
-{"data":[{"id":"notification-id","type":"LIKE","createdAt":"2026-12-21T10:00:00.000Z"}]}
+{"data":[{"id":"notification-id","receiverId":"user-id","userId":"actor-id","clubId":"club-id","type":"CLUB_INVITATION","readAt":null,"createdAt":"2026-12-21T10:00:00.000Z","club":{"id":"club-id","name":"Bangkok Runners","profileImage":null}}]}
 ```

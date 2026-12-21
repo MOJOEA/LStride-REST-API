@@ -19,28 +19,51 @@ Base URL: `http://localhost:3000` · ต้องใช้ Bearer token.
 
 `DELETE /api/clubevent/:ceid` — Request ไม่มี body; Success response (`200`): `{"message":"Club activity deleted successfully"}`
 
-## ตัวอย่าง GET
+## POST `POST /api/clubevent/:clubId`
 
-Request: `GET http://localhost:3000/api/clubevent/<club-id>?limit=20&start=0`; Body: ไม่มี
-
-Success response (`200`):
-
-```json
-{"data":[{"id":"event-id","description":"วิ่งออกกำลังกาย","scheduledAt":"2026-12-21T10:00:00.000Z"}]}
-```
-
-## ตัวอย่าง Postman
-
+มีแค่เจ้าของคลับที่สามารถใช้ได้
 `POST http://localhost:3000/api/clubevent/<club-id>` · Body (`application/json`):
 
 ```json
-{"description":"วิ่งออกกำลังกาย","scheduledAt":"2026-12-21T10:00:00.000Z"}
+{
+    "description":"วิ่งออกกำลังกาย",
+    "scheduledAt":"2026-12-21T10:00:00.000Z"
+}
 ```
 
-Success response (`201`):
+## PUT `PUT /api/clubevent/:ceid`
+
+มีแค่เจ้าของคลับที่สามารถใช้ได้
+`POST http://localhost:3000/api/clubevent/<club-event-id>` · Body (`application/json`):
 
 ```json
-{"data":{"id":"activity-id","description":"วิ่งออกกำลังกาย","scheduledAt":"2026-12-21T10:00:00.000Z"}}
+{
+    "description":"วิ่งออกกำลังกาย แก้ไข",
+    "scheduledAt":"2026-11-21T10:00:00.000Z"
+}
 ```
 
-`PUT http://localhost:3000/api/clubevent/<event-id>` ใช้ JSON body แบบเดียวกัน; สำเร็จตอบ (`200`) `{"message":"Club activity updated successfully"}`. GET ใช้ `GET /api/clubevent/<club-id>?limit=20&start=0` และไม่มี body; DELETE ใช้ `DELETE /api/clubevent/<event-id>` และไม่มี body.
+## DELETE `DELETE /api/clubevent/:ceid`
+
+มีแค่เจ้าของคลับที่สามารถใช้ได้
+`DELETE http://localhost:3000/api/clubevent/<club-event-id>`; Body: ไม่มี
+
+## GET `GET /api/clubevent/:clubId`
+
+Request: `GET http://localhost:3000/api/clubevent/<club-id>?limit=20&start=0`; Body: ไม่มี
+
+```json
+{
+    "data":
+    [
+        {
+            "id":"event-id",
+            "creatorId":"user-id",
+            "clubId":"club-id",
+            "description":"วิ่งออกกำลังกาย",
+            "scheduledAt":"2026-12-21T10:00:00.000Z",
+            "createdAt":"2026-12-20T10:00:00.000Z"
+        }
+    ]
+}
+```
