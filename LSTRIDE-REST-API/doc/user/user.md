@@ -13,15 +13,21 @@ Base URL: `http://localhost:3000` · ทุกเส้นทางต้อง�
 
 ## Request และ Success response
 
-`GET /api/users?name=Ann&limit=20&start=0` — Request ไม่มี body; Success response (`200`): `{"data":[{"id":"...","name":"..."}]}`
+## PUT `PUT /api/users`
 
-`GET /api/users/:uid` — Request ไม่มี body; Success response (`200`): `{"data":{"id":"...","name":"..."}}`
+Method/URL: `PUT http://localhost:3000/api/users`; Authorization: Bearer token; Body: `form-data`
 
-`PUT /api/users/:uid` — Request (`multipart/form-data`): `currentPassword` (จำเป็น), `newPassword`, `name`, `gender`, `bio`, file `profileImage`; Success response (`200`): `{"message":"Profile updated successfully"}`
+| Key | Type | Value ตัวอย่าง |
+|---|---|---|
+| `name` | Text | `userA แก้ไข` |
+| `gender` | Text | `...` |
+| `bio` | Text | `ทดสอบ ทดสอบ ทดสอบโฟรไฟล์`|
+| `profileImage` | File | เลือกรูปใหม่ที่ต้องการเพิ่ม (เพิ่มได้หลายไฟล์ สูงสุด 10) |
+| `currentPassword` | Text | `...` (รหัสผ่านเดิมเพื่อยืนยันการแก้ไข)|
+| `newPassword` | Text | `...` (กรณีต้องการเปลี่ยนรหัสผ่านใหม่)|
 
-`PATCH /api/users/:uid/status` — Request (`application/json`): `{"status":"ACTIVE"}` หรือ `{"status":"SUSPENDED"}`; admin เท่านั้น; Success response (`200`): `{"message":"User status updated successfully"}`
 
-## ตัวอย่าง Postman: เปลี่ยนสถานะ
+## PATCH `PATCH /api/users/:uid`
 
 Method/URL: `PATCH http://localhost:3000/api/users/<user-id>/status`; Authorization: Bearer token admin; Body (`application/json`):
 
@@ -29,30 +35,41 @@ Method/URL: `PATCH http://localhost:3000/api/users/<user-id>/status`; Authorizat
 {"status":"SUSPENDED"}
 ```
 
-Success response (`200`):
-
-```json
-{"message":"User status updated successfully"}
-```
-
-อ่าน users/profile ใช้ GET และไม่มี body. แก้โปรไฟล์ใช้ PUT `form-data` โดยต้องส่ง `currentPassword` และแนบ `profileImage` เป็น File หากต้องการเปลี่ยนรูป.
-
-## ตัวอย่าง GET users
+## GET `GET /api/users`
 
 Request: `GET http://localhost:3000/api/users?name=Ann&limit=20&start=0`; Authorization: Bearer token; Body: ไม่มี
 
-Success response (`200`):
-
 ```json
-{"data":[{"id":"user-id","name":"Ann","email":"ann@example.com","profileImage":null,"role":"USER"}]}
+{
+    "data":
+    [
+        {
+            "id":"user-id",
+            "name":"Ann",
+            "email":"ann@example.com",
+            "profileImage":null
+        }
+    ]
+}
 ```
 
-## ตัวอย่าง GET user ตาม ID
+## GET `GET /api/users/:uid`
 
 Request: `GET http://localhost:3000/api/users/<user-id>`; Authorization: Bearer token; Body: ไม่มี
 
-Success response (`200`):
-
 ```json
-{"data":{"id":"user-id","name":"Ann","email":"ann@example.com","profileImage":null,"bio":null}}
+{
+    "data":
+    {
+        "id":"user-id",
+        "name":"Ann",
+        "gender":"...",
+        "email":"ann@example.com",
+        "bio":null,
+        "profileImage":null,
+        "followingCount":12,
+        "followerCount":34,
+        "followthis":false
+    }
+}
 ```

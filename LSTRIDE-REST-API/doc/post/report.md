@@ -41,5 +41,5 @@ Request: `GET http://localhost:3000/api/report?limit=20&start=0`; Authorization:
 Success response (`200`):
 
 ```json
-{"data":[{"id":"report-id","reason":"เนื้อหาไม่เหมาะสม","status":"PENDING","postId":"post-id"}]}
+{"data":[{"id":"report-id","reporterId":"user-id","postId":"post-id","reason":"เนื้อหาไม่เหมาะสม","status":"PENDING","createdAt":"2026-12-21T10:00:00.000Z","reporter":{"id":"user-id","name":"Ann","profileImage":null},"post":{"id":"post-id","title":"โพสต์ตัวอย่าง","content":"...","images":[],"creator":{"id":"creator-id","name":"Bob","email":"bob@example.com","profileImage":null}}}]}
 ```

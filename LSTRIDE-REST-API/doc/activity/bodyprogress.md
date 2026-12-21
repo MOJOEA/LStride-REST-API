@@ -26,7 +26,7 @@ Request: `GET http://localhost:3000/api/bodyprogress/2026-12`; Body: ไม่�
 Success response (`200`):
 
 ```json
-{"data":[{"id":"progress-id","weight":68.5,"height":172,"recordedAt":"2026-12-21T00:00:00.000Z","photo":null}]}
+{"data":[{"id":"progress-id","userId":"user-id","weight":68.5,"height":172,"photo":null,"recordedAt":"2026-12-21T00:00:00.000Z"}]}
 ```
 
 ## ตัวอย่าง Postman: สร้าง progress

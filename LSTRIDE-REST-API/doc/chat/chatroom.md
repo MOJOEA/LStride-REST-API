@@ -23,5 +23,5 @@ Request: `GET http://localhost:3000/api/chatroom?limit=20&start=0&name=Stride`; 
 Success response (`200`):
 
 ```json
-{"data":[{"id":"chat-id","name":"Workout group","lastMessage":"Hello"}]}
+{"data":[{"id":"chat-id","name":"Workout group","profileImage":"/uploads/club_profileImage/group.jpg","lastMessage":"Hello"}]}
 ```
