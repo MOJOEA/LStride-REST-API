@@ -122,10 +122,11 @@ export const getChatrooms = async (...[uid, limit, start, name]: GetChatroomsArg
 
       return [
         {
-          id: chatroomSummary.id,
+          id: chatroom.id,
           name: otherMember.user.name,
           profileImage: otherMember.user.profileImage,
-          lastMessage: chatroomSummary.lastMessage,
+          lastMessage: chatroom.lastMessage,
+          updatedAt: chatroom.updatedAt
         },
       ];
     }
@@ -133,10 +134,11 @@ export const getChatrooms = async (...[uid, limit, start, name]: GetChatroomsArg
     if (!chatroom.club) return [];
     return [
       {
-        id: chatroomSummary.id,
+        id: chatroom.id,
         name: chatroom.club.name,
         profileImage: chatroom.club.profileImage,
-        lastMessage: chatroomSummary.lastMessage,
+        lastMessage: chatroom.lastMessage,
+        updatedAt: chatroom.updatedAt
       },
     ];
   });
