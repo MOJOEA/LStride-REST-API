@@ -24,7 +24,7 @@ model User {
   activities          ActivityHistory[]
   bodyProgress        BodyProgress[]
   chatMembers         ChatMember[]
-  clubActivities      ClubActivity[]      @relation("ClubActivityCreator")
+  clubEvents          ClubEvents[]        @relation("ClubEventsCreator")
   clubMembers         ClubMember[]
   createdClubs        Club[]              @relation("ClubCreator")
   comments            Comment[]
@@ -32,6 +32,7 @@ model User {
   followers           Follow[]            @relation("following")
   likes               Like[]
   notifications       Notification[]      @relation("NotificationReceiver")
+  sentNotifications   Notification[]      @relation("NotificationActor")
   posts               Post[]
   reports             Report[]
   savedTemplates      SavedTemplate[]
@@ -136,6 +137,7 @@ model Report {
   reporterId String
   postId     String
   reason     String
+  type       ReportType   @default(OTHER)
   status     ReportStatus @default(PENDING)
 
   createdAt  DateTime     @default(now())
@@ -161,7 +163,7 @@ model Club {
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 
-  activities    ClubActivity[]
+  activities    ClubEvents[]
   members       ClubMember[]
   creator       User                @relation("ClubCreator", fields: [creatorId], references: [id], onDelete: Cascade)
   notifications Notification[]
@@ -189,10 +191,11 @@ model ClubMember {
   @@map("club_members")
 }
 
-model ClubActivity {
+model ClubEvents {
   id          String   @id @default(cuid())
   creatorId   String
   clubId      String
+  title       String
   description String
   scheduledAt DateTime
 
@@ -200,11 +203,11 @@ model ClubActivity {
   updatedAt DateTime @updatedAt
 
   club        Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
-  creator     User     @relation("ClubActivityCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  creator     User     @relation("ClubEventsCreator", fields: [creatorId], references: [id], onDelete: Cascade)
 
   @@index([clubId])
   @@index([scheduledAt])
-  @@map("club_activities")
+  @@map("club_events")
 }
 
 model ClubMemberHistory {
@@ -298,6 +301,7 @@ model WorkoutTemplate {
   posts       Post[]
   savedBy     SavedTemplate[]
   details     WorkoutTemplateDetail[]
+  notifications Notification[]
   creator     User                    @relation(fields: [creatorId], references: [id], onDelete: Cascade)
 
   @@index([creatorId])
@@ -381,17 +385,21 @@ model Notification {
   receiverId String
   clubId     String?
   userId     String?
+  templateId String?
   type       NotificationType
   readAt     DateTime?
 
   createdAt  DateTime         @default(now())
 
-  club       Club?            @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  club       Club?            @relation(fields: [clubId], references: [id], onDelete: SetNull)
   receiver   User             @relation("NotificationReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  user       User?            @relation("NotificationActor", fields: [userId], references: [id], onDelete: SetNull)
+  template   WorkoutTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
 
-  @@index([receiverId])
+  @@index([receiverId, createdAt])
   @@index([clubId])
-  @@index([createdAt])
+  @@index([userId])
+  @@index([templateId])
   @@map("notifications")
 }
 
@@ -437,6 +445,15 @@ enum ReportStatus {
   REVIEWED
   REJECTED
   RESOLVED
+}
+
+enum ReportType {
+  SPAM
+  HARASSMENT
+  INAPPROPRIATE_CONTENT
+  FALSE_INFORMATION
+  VIOLENCE
+  OTHER
 }
 
 enum NotificationType {
