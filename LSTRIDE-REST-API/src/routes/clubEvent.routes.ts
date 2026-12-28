@@ -1,16 +1,16 @@
 import { Router } from "express";
 import {
-  getClubActivitiesController,
-  createClubActivityController,
-  updateClubActivityController,
-  deleteClubActivityController
+  getClubEventsController,
+  createClubEventController,
+  updateClubEventController,
+  deleteClubEventController
 } from "../controllers/clubEvent.controller";
 
 const router = Router();
 
-router.get("/:cid", getClubActivitiesController);
-router.post("/:cid", createClubActivityController);
-router.put("/:ceid", updateClubActivityController);
-router.delete("/:ceid", deleteClubActivityController);
+router.get("/:cid", getClubEventsController);
+router.post("/:cid", createClubEventController);
+router.put("/:ceid", updateClubEventController);
+router.delete("/:ceid", deleteClubEventController);
 
 export default router;

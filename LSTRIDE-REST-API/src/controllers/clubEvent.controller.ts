@@ -1,82 +1,84 @@
 
 import { Request, Response } from "express";
-import { handleClubActivityError } from "../Error/clubEvent.controller.error";
-import { getClubActivities, createClubActivity, updateClubActivity, deleteClubActivity } from "../services/clubEvent.service";
+import { handleClubEventError } from "../Error/clubEvent.controller.error";
+import { getClubEvents, createClubEvent, updateClubEvent, deleteClubEvent } from "../services/clubEvent.service";
 
-// ฟังก์ชัน: จัดการ Error ของ ClubActivity
+// ฟังก์ชัน: จัดการ Error ของ ClubEvents
 
 
 // ฟังก์ชัน: ดึงกิจกรรมของ Club
-export const getClubActivitiesController = async (req: Request, res: Response) => {
+export const getClubEventsController = async (req: Request, res: Response) => {
   try {
     const { cid } = req.params;
     const limit = Number(req.query.limit ?? 20);
     const start = Number(req.query.start ?? 0);
 
-    const data = await getClubActivities(cid as string, limit, start);
+    const data = await getClubEvents(cid as string, limit, start);
 
     return res.status(200).json({ data });
   } catch (error) {
-    return handleClubActivityError(res, error, "getClubActivitiesController");
+    return handleClubEventError(res, error, "getClubEventsController");
   }
 };
 
 // ฟังก์ชัน: สร้างกิจกรรมของ Club
-export const createClubActivityController = async (req: Request, res: Response) => {
+export const createClubEventController = async (req: Request, res: Response) => {
   try {
     if (!req.user) return res.status(401).json({ message: "Unauthorized" });
 
     const userId = req.user.id;
     const { cid } = req.params;
-    const { description, scheduledAt } = req.body;
+    const { title, description, scheduledAt } = req.body;
 
-    if (typeof description !== "string" || !description.trim() || typeof scheduledAt !== "string" || !scheduledAt.trim()) {
-      return res.status(400).json({ message: "description and scheduledAt are required" });
+    if (typeof title !== "string" || !title.trim() || typeof description !== "string" || !description.trim() || typeof scheduledAt !== "string" || !scheduledAt.trim()) {
+      return res.status(400).json({ message: "title, description and scheduledAt are required" });
     }
 
-    const data = await createClubActivity(userId, cid as string, {
+    const data = await createClubEvent(userId, cid as string, {
+      title: title.trim(),
       description,
       scheduledAt
     });
 
     return res.status(201).json({ data });
   } catch (error) {
-    return handleClubActivityError(res, error, "createClubActivityController");
+    return handleClubEventError(res, error, "createClubEventController");
   }
 };
 
 // ฟังก์ชัน: แก้ไขกิจกรรมของ Club
-export const updateClubActivityController = async (req: Request, res: Response) => {
+export const updateClubEventController = async (req: Request, res: Response) => {
   try {
     if (!req.user) return res.status(401).json({ message: "Unauthorized" });
 
     const userId = req.user.id;
     const { ceid } = req.params;
-    const { description, scheduledAt } = req.body;
+    const { title, description, scheduledAt } = req.body;
 
-    await updateClubActivity(userId, ceid as string, {
+    await updateClubEvent(userId, ceid as string, {
+      title,
       description,
       scheduledAt
     });
 
-    return res.status(200).json({ message: "Club activity updated successfully" });
+    return res.status(200).json({ message: "Club event updated successfully" });
   } catch (error) {
-    return handleClubActivityError(res, error, "updateClubActivityController");
+    return handleClubEventError(res, error, "updateClubEventController");
   }
 };
 
 // ฟังก์ชัน: ลบกิจกรรมของ Club
-export const deleteClubActivityController = async (req: Request, res: Response) => {
+export const deleteClubEventController = async (req: Request, res: Response) => {
   try {
     if (!req.user) return res.status(401).json({ message: "Unauthorized" });
 
     const userId = req.user.id;
     const { ceid } = req.params;
 
-    await deleteClubActivity(userId, ceid as string);
+    await deleteClubEvent(userId, ceid as string);
 
-    return res.status(200).json({ message: "Club activity deleted successfully" });
+    return res.status(200).json({ message: "Club event deleted successfully" });
   } catch (error) {
-    return handleClubActivityError(res, error, "deleteClubActivityController");
+    return handleClubEventError(res, error, "deleteClubEventController");
   }
 };

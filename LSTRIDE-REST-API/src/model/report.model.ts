@@ -7,6 +7,7 @@ export const reportListSelect = {
   reporterId: true,
   postId: true,
   reason: true,
+  type: true,
   status: true,
   createdAt: true,
   reporter: { select: { id: true, name: true, profileImage: true } },
@@ -21,4 +22,4 @@ export const reportListSelect = {
   },
 } satisfies Prisma.ReportSelect;
 // datatypeModel
-export type CreateReportArgs = [reporterId: string, postId: string, reason: string];
+export type CreateReportArgs = [reporterId: string, postId: string, reason: string, type?: import("@prisma/client").ReportType];
