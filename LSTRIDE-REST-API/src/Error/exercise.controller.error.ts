@@ -8,6 +8,9 @@ export const handleExerciseError = (res: Response, error: unknown, action: strin
     if (error.message === "EXERCISE_IN_USE") {
       return res.status(409).json({ message: "Exercise is being used in workout templates" });
     }
+    if (error.message === "INVALID_EXERCISE_IMAGES") {
+      return res.status(400).json({ message: "Invalid existing images" });
+    }
   }
 
   console.error(`Error in ${action}:`, error);

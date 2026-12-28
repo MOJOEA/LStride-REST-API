@@ -8,24 +8,9 @@ import {
 
 const router = Router();
 
-router.get(
-  "/:cid",
-  getClubActivitiesController
-);
-
-router.post(
-  "/:cid",
-  createClubActivityController
-);
-
-router.put(
-  "/:ceid",
-  updateClubActivityController
-);
-
-router.delete(
-  "/:ceid",
-  deleteClubActivityController
-);
+router.get("/:cid", getClubActivitiesController);
+router.post("/:cid", createClubActivityController);
+router.put("/:ceid", updateClubActivityController);
+router.delete("/:ceid", deleteClubActivityController);
 
 export default router;

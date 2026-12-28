@@ -1,31 +1,46 @@
 import { Prisma } from "@prisma/client";
 import { userSummarySelect } from "./user.model";
+import { workoutTemplateSelect } from "./workoutTemplate.model";
 
 // SelectModel
-export const postInclude = {
+export const postSelect = {
+  id: true,
+  creatorId: true,
+  clubId: true,
+  title: true,
+  content: true,
+  images: true,
+  createdAt: true,
+  updatedAt: true,
   creator: { select: userSummarySelect },
-  _count: { select: { likes: true } },
-} satisfies Prisma.PostInclude;
-
-export const postsByUserInclude = {
-  ...postInclude,
+  workoutTemplate: { select: workoutTemplateSelect },
   _count: { select: { likes: true, comments: true } },
-} satisfies Prisma.PostInclude;
+} satisfies Prisma.PostSelect;
+
+export const postLikeIdSelect = { id: true } satisfies Prisma.LikeSelect;
+
+export const postListSelect = (userId?: string) => ({
+  ...postSelect,
+  _count: { select: { likes: true, comments: true } },
+  ...(userId && { likes: { where: { userId }, select: { userId: true } } }),
+}) satisfies Prisma.PostSelect;
+
 // datatypeModel
-export type CreatePostData = RequiredPostFields & {
+export type CreatePostData = {
+  creatorId: string;
+  content: string;
+  images: string[];
   title?: string;
   clubId?: string;
   workoutTemplateId?: string;
 };
+
 export type UpdatePostData = {
   title?: string;
   content?: string;
   existingImages?: string[];
-  newImages: string[];
+  images: string[];
   clubId?: string;
   workoutTemplateId?: string;
 };
-
-// RequiredModel
-export type RequiredPostFields = { creatorId: string; content: string; images: string[] };
 

@@ -1,16 +1,15 @@
 
 import { Request, Response } from "express";
 import { handleSavedTemplateError } from "../Error/savedtemplate.controller.error";
-import { getSavedTemplates } from "../services/savedtemplate.service";
-import { saveTemplate, unsaveTemplate, } from "../services/savedtemplate.service";
+import { getSavedTemplates, saveTemplate, unsaveTemplate } from "../services/savedtemplate.service";
+import { getPagination } from "../utils/pagination";
 
 
 // ฟังก์ชัน: ดึง Templates ที่ผู้ใช้บันทึกไว้
 export const getSavedTemplatesController = async ( req: Request, res: Response ) => {
   try {
     const userId = req.user!.id;
-    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
-    const start = Math.max(Number(req.query.start) || 0, 0);
+    const { limit, start } = getPagination(req.query);
 
     const data = await getSavedTemplates(userId, limit, start);
 

@@ -1,5 +1,12 @@
 import { prisma } from "../lib/prisma";
-import { commentWithUserInclude } from "../model/comment.model";
+import { commentListSelect } from "../model/comment.model";
+
+const getUserComment = async (userId: string, commentId: string) => {
+  const comment = await prisma.comment.findUnique({ where: { id: commentId } });
+  if (!comment) throw new Error("COMMENT_NOT_FOUND");
+  if (comment.userId !== userId) throw new Error("FORBIDDEN");
+  return comment;
+};
 
 // ฟังก์ชัน: สร้างความคิดเห็น
 export const createComment = async (userId: string, postId: string, content: string) => {
@@ -13,24 +20,20 @@ export const getCommentsByPost = async (postId: string) => {
   return prisma.comment.findMany({
     where: { postId },
     orderBy: { createdAt: "asc" },
-    include: commentWithUserInclude,
+    select: commentListSelect,
   });
 };
 
 // ฟังก์ชัน: แก้ไขความคิดเห็น
 export const updateComment = async (userId: string, commentId: string, content: string) => {
-  const comment = await prisma.comment.findUnique({ where: { id: commentId } });
-  if (!comment) throw new Error("COMMENT_NOT_FOUND");
-  if (comment.userId !== userId) throw new Error("FORBIDDEN");
+  await getUserComment(userId, commentId);
 
   return prisma.comment.update({ where: { id: commentId }, data: { content } });
 };
 
 // ฟังก์ชัน: ลบความคิดเห็น
 export const deleteComment = async (userId: string, commentId: string) => {
-  const comment = await prisma.comment.findUnique({ where: { id: commentId } });
-  if (!comment) throw new Error("COMMENT_NOT_FOUND");
-  if (comment.userId !== userId) throw new Error("FORBIDDEN");
+  await getUserComment(userId, commentId);
 
   return prisma.comment.delete({ where: { id: commentId } });
 };

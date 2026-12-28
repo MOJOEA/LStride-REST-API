@@ -1,11 +1,11 @@
 import { prisma } from "../lib/prisma";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
 import type { CreateClubData, UpdateClubData } from "../model/club.model";
-import { clubSelect, clubSummarySelect } from "../model/club.model";
+import { clubSelect, clubSummarySelect, clubOwnerSelect, clubMemberIdSelect } from "../model/club.model";
 
 // ฟังก์ชัน: ตรวจสอบเจ้าของคลับ
 const checkClubOwner = async (clubId: string, userId: string) => {
-  const club = await prisma.club.findUnique({ where: { id: clubId }, select: { creatorId: true } });
+  const club = await prisma.club.findUnique({ where: { id: clubId }, select: clubOwnerSelect });
   if (!club) throw new Error("Club not found");
   if (club.creatorId !== userId) throw new Error("Forbidden");
 };
@@ -14,7 +14,7 @@ const checkClubOwner = async (clubId: string, userId: string) => {
 export const createClub = async (creatorId: string, data: CreateClubData) => prisma.$transaction(async (tx) => {
   const club = await tx.club.create({
     // @ts-ignore
-    data: { creatorId, name: data.name, description: data.description, joinPolicy: data.joinPolicy ?? "OPEN", profileImage: data.profileImage, bannerImage: data.bannerImage },
+    data: { creatorId, ...data },
   });
   await tx.clubMember.create({ data: { userId: creatorId, clubId: club.id, role: "OWNER" } });
   return club;
@@ -65,7 +65,7 @@ export const getClubById = async (clubId: string, userId: string) => {
   const isOwner = club.creatorId === userId;
   const member = await prisma.clubMember.findUnique({
     where: { userId_clubId: { userId, clubId } },
-    select:{ id: true },
+    select: clubMemberIdSelect,
   });
 
   const memberthis = isOwner ? null : !!member;

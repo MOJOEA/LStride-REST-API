@@ -1,6 +1,7 @@
 
 import { Request, Response } from "express";
 import { getNotifications } from "../services/notification.service";
+import { getPagination } from "../utils/pagination";
 
 // ฟังก์ชัน: ดึงรายการแจ้งเตือนของผู้ใช้
 export const getNotificationsController = async (req: Request, res: Response) => {
@@ -8,8 +9,7 @@ export const getNotificationsController = async (req: Request, res: Response) =>
     if (!req.user) return res.status(401).json({ message: "Unauthorized" });
 
     const uid = req.user.id;
-    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
-    const start = Math.max(Number(req.query.start) || 0, 0);
+    const { limit, start } = getPagination(req.query);
 
     const notifications = await getNotifications(uid, limit, start);
 

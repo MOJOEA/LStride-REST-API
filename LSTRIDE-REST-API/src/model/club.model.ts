@@ -2,7 +2,6 @@ import { Prisma } from "@prisma/client";
 import { userSummarySelect } from "./user.model";
 
 // SelectModel
-export const clubCreatorSelect = { id: true, name: true, profileImage: true } as const;
 export const clubOwnerSelect = { creatorId: true } satisfies Prisma.ClubSelect;
 export const clubMemberIdSelect = { id: true } satisfies Prisma.ClubMemberSelect;
 

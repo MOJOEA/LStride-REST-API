@@ -7,17 +7,13 @@ import { createWorkoutTemplateDetail, updateWorkoutTemplateDetail, deleteWorkout
 export const createWorkoutTemplateDetailController = async (req: Request, res: Response) => {
   try {
     const { templateId } = req.params;
-    const { exerciseId} = req.body;
-
-    const sets = 0;
-    const reps = 0;
-    const weight = 0;
+    const { exerciseId, sets = 0, reps = 0, weight = 0} = req.body;
 
     if (!exerciseId) {
       return res.status(400).json({ message: "exerciseId is required" });
     }
 
-    await createWorkoutTemplateDetail( templateId as string, { exerciseId, sets, reps, weight } );
+    await createWorkoutTemplateDetail( templateId as string, { exerciseId, sets: sets ?? 0, reps: reps ?? 0, weight: weight ?? 0 } );
     return res.status(201).json({ message: "Workout template detail created successfully" });
   } catch (error) {
     return handleControllerError(res, error, "Failed to create workout template detail");

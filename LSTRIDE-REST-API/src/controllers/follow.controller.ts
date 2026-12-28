@@ -2,25 +2,25 @@
 import { Request, Response } from "express";
 import { handleFollowError } from "../Error/follow.controller.error";
 import { getFollowers, getFollowing, followUser, unfollowUser } from "../services/follow.service";
-import { getOrCreatePrivateChat, getPrivateChatId } from "../services/chatroom.service";
+import { CreatePrivateChat, getPrivateChatId } from "../services/chatroom.service";
 import { handleJoinChatroom, handleLeaveChatroom } from "../utils/firebase/subscribeFromTopic";
 import { createSingleChatroom } from "../utils/firebase/managefirestore";
+import { getPagination } from "../utils/pagination";
 
 // ฟังก์ชัน: ติดตามผู้ใช้
 export const followUserController = async (req: Request, res: Response) => {
   try {
-    const followerId = req.user!.id;
+    const uid = req.user!.id;
     const followingId = req.params.uid as string;
 
     const [, chatId] = await Promise.all([
-      followUser(followerId, followingId),
-      getOrCreatePrivateChat(followerId, followingId),
+      followUser(uid, followingId),
+      CreatePrivateChat(uid, followingId),
     ]);
 
     await Promise.all([
-      createSingleChatroom(chatId, followerId, followingId),
-      handleJoinChatroom(followerId, chatId),
-      handleJoinChatroom(followingId, chatId),
+      createSingleChatroom(chatId, uid, followingId),
+      handleJoinChatroom(uid, chatId),
     ]);
 
     return res.status(201).json({ message: "Followed successfully" });
@@ -54,8 +54,7 @@ export const unfollowUserController = async (req: Request, res: Response) => {
 export const getFollowersController = async (req: Request, res: Response) => {
   try {
     const { uid } = req.params;
-    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
-    const start = Math.max(Number(req.query.start) || 0, 0);
+    const { limit, start } = getPagination(req.query);
 
     await getFollowers(uid as string, limit, start);
 
@@ -69,8 +68,7 @@ export const getFollowersController = async (req: Request, res: Response) => {
 export const getFollowingController = async (req: Request, res: Response) => {
   try {
     const { uid } = req.params;
-    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
-    const start = Math.max(Number(req.query.start) || 0, 0);
+    const { limit, start } = getPagination(req.query);
 
     await getFollowing(uid as string, limit, start);
 

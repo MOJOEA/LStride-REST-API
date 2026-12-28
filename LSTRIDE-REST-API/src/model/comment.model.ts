@@ -1,7 +1,14 @@
 import { Prisma } from "@prisma/client";
+import { userSummarySelect } from "./user.model";
 
 // SelectModel
-export const commentUserSelect = { id: true, name: true, profileImage: true } as const;
-export const commentWithUserInclude = {
-  user: { select: commentUserSelect },
-} satisfies Prisma.CommentInclude;
+
+export const commentListSelect = {
+  id: true,
+  userId: true,
+  postId: true,
+  content: true,
+  createdAt: true,
+  updatedAt: true,
+  user: { select: userSummarySelect },
+} satisfies Prisma.CommentSelect;

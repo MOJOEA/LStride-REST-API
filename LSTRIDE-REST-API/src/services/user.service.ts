@@ -1,13 +1,14 @@
 
+import { UserStatus } from "@prisma/client";
 import { prisma } from "../lib/prisma";
 import { hashPassword, comparePassword } from "../utils/password";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
-import { formatUser, userSummarySelect, updatedUserProfileSelect, userPasswordSelect, userProfileSelect as userSelect, type UpdateProfileData, type UserListOptions } from "../model/user.model";
+import { formatUser, userSummarySelect, userPasswordSelect, userStatusSelect, userProfileSelect as userSelect, type UpdateProfileData, type UserListOptions } from "../model/user.model";
 
 export const getMe = async (userId: string) => {
   return prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true, name: true, profileImage: true },
+    select: userSummarySelect,
   });
 };
 
@@ -29,7 +30,7 @@ export const updateProfile = async ( userId: string, data: UpdateProfileData, cu
   return prisma.user.update({
     where: { id: userId },
     data: omitNoUpdateValues({ ...data, profileImage, password: hashedPassword }),
-    select: updatedUserProfileSelect,
+    select: userSelect,
   });
 };
 
@@ -52,6 +53,17 @@ export const getUsers = async (options: UserListOptions) => {
   return users;
 };
 
+export const updateUserStatus = async (userId: string, status: UserStatus) => {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
+  if (!user) throw new Error("USER_NOT_FOUND");
+
+  return prisma.user.update({
+    where: { id: userId },
+    data: { status },
+    select: userStatusSelect,
+  });
+};
+
 // ฟังก์ชัน: ดึงข้อมูลผู้ใช้ตาม ID
 export const getUserById = async (uid: string, currentUserId: string) => {
   const user = await prisma.user.findUnique({
@@ -65,7 +77,7 @@ export const getUserById = async (uid: string, currentUserId: string) => {
     ? null
     : !!(await prisma.follow.findUnique({
         where: { followerId_followingId: { followerId: currentUserId, followingId: uid } },
-        select: { id: true },
+        select: userSummarySelect,
       }));
 
   return { ...formatUser(user), followthis };

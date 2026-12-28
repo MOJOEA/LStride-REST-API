@@ -6,7 +6,7 @@ import {
   loginController,
   googleLoginController,
   logoutController
-} from "../controllers/auth/auth.controller";
+} from "../controllers/auth.controller";
 
 const router = Router();
 

@@ -1,8 +1,14 @@
 
 import { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma";
-import { postInclude, postsByUserInclude, type CreatePostData, type UpdatePostData } from "../model/post.model";
+import { postSelect, postLikeIdSelect, postListSelect, type CreatePostData, type UpdatePostData } from "../model/post.model";
 import { omitNoUpdateValues } from "../utils/omitNoUpdateValues";
+
+const getPostOrThrow = async (postId: string) => {
+  const post = await prisma.post.findUnique({ where: { id: postId } });
+  if (!post) throw new Error("POST_NOT_FOUND");
+  return post;
+};
 
 // ฟังก์ชัน: ดึงรายการโพสต์
 export const getPosts = async ( myid: string | undefined, limit: number, start: number, cid?: string, uid?: string ) => {
@@ -14,15 +20,20 @@ export const getPosts = async ( myid: string | undefined, limit: number, start: 
     skip: start,
     take: limit,
     orderBy: { createdAt: "desc" },
-    include: {
-      ...(uid ? postsByUserInclude : postInclude),
-      ...(myid ? { likes: { where: { userId: myid }, select: { userId: true } } } : {}),
-    },
+    select: postListSelect(myid),
   });
 
-  return posts.map(({ likes, ...post }) => ({
+  const postIds = posts.map(({ id }) => id);
+  const reports = postIds.length && myid
+    ? await prisma.report.findMany({ where: { reporterId: myid, postId: { in: postIds } }, select: { postId: true } })
+    : [];
+  const reportedPostIds = new Set(reports.map(({ postId }) => postId));
+
+  return posts.map(({ likes, creatorId, ...post }) => ({
     ...post,
-    likethis: Boolean(likes?.length),
+    creatorId,
+    likethis: Array.isArray(likes) && Boolean(likes.length),
+    reportthis: creatorId === myid ? null : reportedPostIds.has(post.id),
   }));
 };
 
@@ -32,20 +43,27 @@ export const getPosts = async ( myid: string | undefined, limit: number, start: 
 export const getPostById = async (postId: string, userId?: string) => {
   const post = await prisma.post.findUnique({
     where: { id: postId },
-    include: postInclude,
+    select: postSelect,
   });
   if (!post) return null;
 
-  const likethis = userId ? await getLikeThis(userId, postId) : false;
-  return { ...post, likethis };
+  const [likethis, reported] = userId
+    ? await Promise.all([
+        getLikeThis(userId, postId),
+        prisma.report.findFirst({ where: { reporterId: userId, postId }, select: { id: true } }),
+      ])
+    : [false, null];
+  return {
+    ...post,
+    likethis,
+    reportthis: post.creatorId === userId ? null : Boolean(reported),
+  };
 };
 
 
 // ฟังก์ชัน: ลบโพสต์โดยเจ้าของหรือ Admin
 export const deletePost = async (postId: string, userId: string, isAdmin: boolean) => {
-  const post = await prisma.post.findUnique({ where: { id: postId } });
-
-  if (!post) throw new Error("POST_NOT_FOUND");
+  const post = await getPostOrThrow(postId);
   if (post.creatorId !== userId && !isAdmin) throw new Error("FORBIDDEN");
 
   const images = Array.isArray(post.images)
@@ -59,22 +77,13 @@ export const deletePost = async (postId: string, userId: string, isAdmin: boolea
 // ฟังก์ชัน: สร้างโพสต์
 export const createPost = async (data: CreatePostData) => {
   return prisma.post.create({
-    data: {
-      creatorId: data.creatorId,
-      title: data.title ?? null,
-      content: data.content,
-      images: (data.images as Prisma.InputJsonValue) ?? Prisma.JsonNull,
-      clubId: data.clubId ?? null,
-      workoutTemplateId: data.workoutTemplateId ?? null,
-    },
+    data: { ...data, images: (data.images as Prisma.InputJsonValue) ?? Prisma.JsonNull, },
   });
 };
 
 // ฟังก์ชัน: แก้ไขโพสต์
 export const updatePost = async (postId: string, userId: string, data: UpdatePostData) => {
-  const post = await prisma.post.findUnique({ where: { id: postId } });
-
-  if (!post) throw new Error("POST_NOT_FOUND");
+  const post = await getPostOrThrow(postId);
   if (post.creatorId !== userId) throw new Error("FORBIDDEN");
 
   const oldImages = Array.isArray(post.images)
@@ -88,17 +97,11 @@ export const updatePost = async (postId: string, userId: string, data: UpdatePos
   }
 
   const removedImages = oldImages.filter((image) => !existingImages.includes(image));
-  const images = [...existingImages, ...data.newImages];
+  const images = [...existingImages, ...data.images];
 
   const updatedPost = await prisma.post.update({
     where: { id: postId },
-    data: omitNoUpdateValues({
-      title: data.title,
-      content: data.content,
-      images: images as Prisma.InputJsonValue,
-      clubId: data.clubId,
-      workoutTemplateId: data.workoutTemplateId,
-    }),
+    data: omitNoUpdateValues({ ...data, images: images as Prisma.InputJsonValue,}),
   });
 
   return { post: updatedPost, removedImages };
@@ -107,7 +110,7 @@ export const updatePost = async (postId: string, userId: string, data: UpdatePos
 const getLikeThis = async (userId: string, postId: string): Promise<boolean> => {
   return !!(await prisma.like.findUnique({
     where: { userId_postId: { userId, postId } },
-    select: { id: true },
+    select: postLikeIdSelect,
   }));
 };
 

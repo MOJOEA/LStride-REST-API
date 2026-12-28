@@ -4,9 +4,6 @@ import { createActivityHistoryController } from "../controllers/activityHistory.
 
 const router = Router();
 
-router.post(
-  "/",
-  createActivityHistoryController
-);
+router.post("/", createActivityHistoryController);
 
 export default router;
