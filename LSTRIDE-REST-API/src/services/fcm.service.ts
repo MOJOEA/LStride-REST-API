@@ -10,6 +10,16 @@ export const getFCMTokens = async (uid: string): Promise<string[]> => {
   return tokens.map((token) => token.fcmtoken);
 };
 
+// ฟังก์ชัน: ดึง FCM Token ของผู้ใช้ทุกคนที่ติดตาม UID ที่กำหนด
+export const getFollowerFCMTokens = async (uid: string): Promise<string[]> => {
+  const tokens = await prisma.fCMToken.findMany({
+    where: { user: { followers: { some: { followingId: uid } } } },
+    select: fcmTokenSelect,
+  });
+
+  return tokens.map(({ fcmtoken }) => fcmtoken);
+};
+
 // ฟังก์ชัน: ดึง FCM Token ของสมาชิกทุกคนในห้องแชท
 export const getChatroomMemberTokens = async (chatId: string): Promise<string[]> => {
   const members = await prisma.chatMember.findMany({

@@ -1,40 +1,9 @@
-import { getMessaging, Message } from "firebase-admin/messaging";
+import { getMessaging } from "firebase-admin/messaging";
 import { getUserChatIds } from "../../services/chatroom.service";
 import { addFCMToken, deleteFCMToken, getFCMTokens } from "../../services/fcm.service";
 
 // ประกาศ Instance นอกฟังก์ชัน เพื่อไม่ต้องเรียกซ้ำทุกครั้งที่ส่งข้อความ (ประหยัด CPU/Memory)
 const messaging = getMessaging();
-
-export const sendChatNotification = async (
-  chatId: string,
-  senderId: string,
-  title: string,
-  messageText: string
-): Promise<string | null> => {
-  const fcmPayload: Message = {
-    topic: `chat_room_${chatId}`,
-    data: {
-      roomId: String(chatId),
-      senderId: String(senderId),
-      title: String(title),
-      messageText: String(messageText),
-    },
-    android: {
-      priority: 'high',
-    },
-  };
-
-  try {
-    console.log(`[NOTIFICATION SENDING] Topic: chat_room_${chatId} [FROM] user: ${senderId}`);
-    const responseId = await messaging.send(fcmPayload);
-    console.log(`[NOTIFICATION SUCCESS] Message ID: ${responseId}`);
-    return responseId;
-  } catch (error) {
-    // ถ้า Firebase ยิงไม่ผ่าน จะเห็นสาเหตุที่แท้จริงตรงนี้ทันที!
-    console.error(`[NOTIFICATION ERROR] Topic: chat_room_${chatId}:`, error);
-    return null;
-  }
-};
 
 // ฟังก์ชัน: ผูก FCM Token เข้ากับ Topic ทุกห้องแชท
 export const handleUserLogin = async (userFcmToken: string, uid: string) => {
