@@ -7,6 +7,7 @@ import {
   ClubJoinPolicy,
   Visibility,
   ReportStatus,
+  ReportType,
   NotificationType,
   ChatType,
 } from "@prisma/client";
@@ -22,6 +23,7 @@ export const getTypesController = async ( _req: Request, res: Response ) => {
         clubJoinPolicy: Object.values(ClubJoinPolicy),
         visibility: Object.values(Visibility),
         reportStatus: Object.values(ReportStatus),
+        reportType: Object.values(ReportType),
         notificationType: Object.values(NotificationType),
         chatType: Object.values(ChatType),
       },
