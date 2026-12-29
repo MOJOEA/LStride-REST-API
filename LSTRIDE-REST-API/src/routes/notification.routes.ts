@@ -1,8 +1,9 @@
 import { Router } from "express";
-import { getNotificationsController } from "../controllers/notification.controller";
+import { deleteNotificationController, getNotificationsController } from "../controllers/notification.controller";
 
 const router = Router();
 
 router.get("/", getNotificationsController);
+router.delete("/:nid", deleteNotificationController);
 
 export default router;

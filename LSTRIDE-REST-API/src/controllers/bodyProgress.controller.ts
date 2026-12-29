@@ -27,7 +27,7 @@ export const createBodyProgressController = async (req: Request, res: Response) 
 
     const userId = req.user.id;
     const { date } = req.params;
-    const { weight, height, recordedAt } = req.body;
+    const { weight, height } = req.body;
 
     const photo = req.file
       ? `/uploads/body/${req.file.filename}`
@@ -36,10 +36,9 @@ export const createBodyProgressController = async (req: Request, res: Response) 
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
     const data = await createBodyProgress(userId, date as string, {
-      weight: weight !== undefined && weight !== "" ? Number(weight) : undefined,
-      height: height !== undefined && height !== "" ? Number(height) : undefined,
-      photo,
-      recordedAt
+      weight: optionalNumber(weight),
+      height: optionalNumber(height),
+      photo
     });
 
     return res.status(201).json({ data });
@@ -55,7 +54,7 @@ export const updateBodyProgressController = async (req: Request, res: Response) 
 
     const userId = req.user.id;
     const { bid } = req.params;
-    const { weight, height, recordedAt } = req.body;
+    const { weight, height } = req.body;
 
     const photo = req.file
       ? `/uploads/body/${req.file.filename}`
@@ -65,8 +64,7 @@ export const updateBodyProgressController = async (req: Request, res: Response) 
     await updateBodyProgress(userId, bid as string, {
       weight: optionalNumber(weight),
       height: optionalNumber(height),
-      photo,
-      recordedAt
+      photo
     });
 
     return res.status(200).json({ message: "Body progress updated successfully" });

@@ -17,7 +17,7 @@ export const handleUserLogin = async (userFcmToken: string, uid: string) => {
       chatIds.map(async (roomId) => {
         const topic = `chat_room_${roomId}`;
         const res = await messaging.subscribeToTopic(userFcmToken, topic);
-        console.log(`[FCM LOGIN] UID: ${uid} | Token: ${userFcmToken} | Topic: chat_room_${roomId}`);
+        console.log(`[FCM LOGIN] UID: ${uid} | Topic: chat_room_${roomId}`);
         console.log(`[FCM SUBSCRIBE RESULT] Topic: ${topic} ->`, JSON.stringify(res));
         return res;
       })
@@ -44,7 +44,7 @@ export const handleUserLogout = async (userFcmToken: string, uid: string) => {
       await Promise.allSettled(
         chatIds.map((roomId) => {
           const messaging = getMessaging();
-          console.log(`[FCM LOGOUT] UID: ${uid} | Token: ${userFcmToken} | Topic: chat_room_${roomId}`);
+          console.log(`[FCM LOGOUT] UID: ${uid} | Topic: chat_room_${roomId}`);
           return messaging.unsubscribeFromTopic(userFcmToken, `chat_room_${roomId}`);
         })
       );
@@ -68,7 +68,7 @@ export const handleJoinChatroom = async (uid: string, chatId: string) => {
   await Promise.allSettled(
     tokens.map((token) => {
       const messaging = getMessaging();
-      console.log(`[FCM JOIN] UID: ${uid} | Token: ${token} | Topic: chat_room_${chatId}`);
+      console.log(`[FCM JOIN] UID: ${uid} | Topic: chat_room_${chatId}`);
 
       return messaging.subscribeToTopic(token, `chat_room_${chatId}`);
     })
@@ -87,7 +87,7 @@ export const handleLeaveChatroom = async (uid: string, chatId: string) => {
   await Promise.allSettled(
     tokens.map((token) => {
       const messaging = getMessaging();
-      console.log(`[FCM LEAVE] UID: ${uid} | Token: ${token} | Topic: chat_room_${chatId}`);
+      console.log(`[FCM LEAVE] UID: ${uid} | Topic: chat_room_${chatId}`);
 
       return messaging.unsubscribeFromTopic(token, `chat_room_${chatId}`);
     })

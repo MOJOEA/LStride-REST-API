@@ -48,12 +48,12 @@ model FCMToken {
   uid       String
   fcmtoken  String   @unique
 
-  //createdAt DateTime @default(now())
-  //updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
 
   user User @relation(fields: [uid], references: [id], onDelete: Cascade)
 
   @@index([uid])
+  @@index([createdAt])
   @@map("fcm_tokens")
 }
 
@@ -88,9 +88,6 @@ model Like {
   userId    String
   postId    String
 
-  //createdAt DateTime @default(now())
-  //updatedAt DateTime @updatedAt
-
   post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -122,13 +119,13 @@ model Follow {
   followingId String
 
   createdAt   DateTime @default(now())
-  //updatedAt DateTime @updatedAt
 
   follower  User @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
   following User @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
 
   @@unique([followerId, followingId])
   @@index([followingId])
+  @@index([createdAt])
   @@map("follows")
 }
 
@@ -147,6 +144,7 @@ model Report {
   reporter   User         @relation(fields: [reporterId], references: [id], onDelete: Cascade)
 
   @@index([postId])
+  @@index([createdAt])
   @@index([reporterId])
   @@map("reports")
 }
@@ -204,6 +202,7 @@ model ClubEvents {
 
   club        Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
   creator     User     @relation("ClubEventsCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  reminderNotification Notification?
 
   @@index([clubId])
   @@index([scheduledAt])
@@ -242,6 +241,7 @@ model Chatroom {
   members ChatMember[]
 
   @@unique([targetId1, targetId2])
+  @@index([createdAt])
   @@index([clubId])
   @@map("chatrooms")
 }
@@ -251,14 +251,14 @@ model ChatMember {
   chatId    String   @map("chat_id")
   uid       String
 
-  //createdAt DateTime @default(now())
-  //updatedAt DateTime @updatedAt
+  createdAt   DateTime @default(now())
 
   chatroom Chatroom @relation(fields: [chatId], references: [id], onDelete: Cascade)
   user     User     @relation(fields: [uid], references: [id], onDelete: Cascade)
 
   @@unique([chatId, uid])
   @@index([uid])
+  @@index([createdAt])
   @@map("chat_members")
 }
 
@@ -285,6 +285,7 @@ model Exercise {
   @@index([level])
   @@index([equipment])
   @@index([category])
+  @@index([createdAt])
   @@map("exercises")
 }
 
@@ -301,10 +302,11 @@ model WorkoutTemplate {
   posts       Post[]
   savedBy     SavedTemplate[]
   details     WorkoutTemplateDetail[]
-  notifications Notification[]
+  notification Notification?
   creator     User                    @relation(fields: [creatorId], references: [id], onDelete: Cascade)
 
   @@index([creatorId])
+  @@index([createdAt])
   @@index([visibility])
   @@map("workout_templates")
 }
@@ -325,6 +327,7 @@ model WorkoutTemplateDetail {
 
   @@unique([templateId, exerciseId])
   @@index([templateId])
+  @@index([createdAt])
   @@index([exerciseId])
   @@map("workout_template_details")
 }
@@ -334,13 +337,14 @@ model SavedTemplate {
   templateId String
   userId     String
 
-  //createdAt  DateTime        @default(now())
+  createdAt  DateTime        @default(now())
 
   template   WorkoutTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
   user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, templateId])
   @@index([templateId])
+  @@index([createdAt])
   @@map("saved_templates")
 }
 
@@ -370,36 +374,37 @@ model BodyProgress {
   height     Float?
   photo      String?
 
-  recordedAt DateTime @default(now())
-  //updatedAt   DateTime                @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt   DateTime                @updatedAt
 
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
-  @@index([recordedAt])
+  @@index([createdAt])
   @@map("body_progress")
 }
 
 model Notification {
   id         String           @id @default(cuid())
-  receiverId String
+  receiverId String?
   clubId     String?
   userId     String?
-  templateId String?
+  eventId     String?         @unique @map("clubEventId")
+  templateId  String?         @unique
+  title      String
   type       NotificationType
-  readAt     DateTime?
 
   createdAt  DateTime         @default(now())
 
   club       Club?            @relation(fields: [clubId], references: [id], onDelete: SetNull)
-  receiver   User             @relation("NotificationReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  receiver   User?            @relation("NotificationReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
   user       User?            @relation("NotificationActor", fields: [userId], references: [id], onDelete: SetNull)
-  template   WorkoutTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  clubEvent  ClubEvents?      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  template   WorkoutTemplate? @relation(fields: [templateId], references: [id], onDelete: Cascade)
 
-  @@index([receiverId, createdAt])
+  @@index([receiverId, clubId, type])
   @@index([clubId])
   @@index([userId])
-  @@index([templateId])
   @@map("notifications")
 }
 

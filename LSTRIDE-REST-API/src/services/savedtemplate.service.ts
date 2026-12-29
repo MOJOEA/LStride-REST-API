@@ -5,7 +5,7 @@ import { formatSavedTemplate, savedTemplateListSelect, savedTemplateIdSelect, wo
 export const getSavedTemplates = async ( userId: string, limit: number, start: number) => {
   const savedTemplates = await prisma.savedTemplate.findMany({
     where: { userId },
-    orderBy: { createdAt: "desc" },
+    orderBy: { id: "desc" },
     take: limit,
     skip: start,
     select: savedTemplateListSelect,

@@ -98,10 +98,15 @@ export const updatePost = async (postId: string, userId: string, data: UpdatePos
 
   const removedImages = oldImages.filter((image) => !existingImages.includes(image));
   const images = [...existingImages, ...data.images];
+  const { existingImages: _existingImages, images: _newImages, workoutTemplateId, ...postFields } = data;
+  const updateData: Prisma.PostUpdateInput = {
+    ...omitNoUpdateValues({ ...postFields, images: images as Prisma.InputJsonValue }),
+    ...(workoutTemplateId !== undefined && { workoutTemplateId }),
+  };
 
   const updatedPost = await prisma.post.update({
     where: { id: postId },
-    data: omitNoUpdateValues({ ...data, images: images as Prisma.InputJsonValue,}),
+    data: updateData,
   });
 
   return { post: updatedPost, removedImages };

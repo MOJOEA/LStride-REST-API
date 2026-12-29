@@ -2,10 +2,12 @@
 import { Request, Response } from "express";
 import { handleControllerError } from "../Error/workoutTemplate.controller.error";
 import { Visibility } from "@prisma/client";
-
 import { getWorkoutTemplatesForUser, getWorkoutTemplateById, createWorkoutTemplate, updateWorkoutTemplate, deleteWorkoutTemplate } from "../services/workoutTemplate.service";
+import { sendNewWorkoutTemplateNotification } from "../utils/firebase/notification";
+import { getMe } from "../services/user.service";
 import { getPagination } from "../utils/pagination";
 import { isEnumValue } from "../utils/isEnumValue";
+import { createNewWorkoutTemplateNotification } from "../services/notification.service";
 
 
 export const getWorkoutTemplateByIdController = async (req: Request, res: Response) => {
@@ -30,6 +32,18 @@ export const createWorkoutTemplateController = async (req: Request, res: Respons
     if (visibility && !isEnumValue(Visibility, visibility)) return res.status(400).json({ message: "Invalid visibility" });
 
     const template = await createWorkoutTemplate(userId, { name, description, visibility });
+
+    try {
+      const creator = await getMe(userId);
+      if (!creator) throw new Error("USER_NOT_FOUND");
+
+      await Promise.all([
+        createNewWorkoutTemplateNotification({ id: template.id, creatorId: userId, creatorName: creator.name, name: template.name }),
+        sendNewWorkoutTemplateNotification(userId, creator.name, template.id, template.name)
+      ]);
+    } catch (error) {
+      console.error("Failed to create or send new workout template notifications:", error);
+    }
 
     return res.status(201).json({ data: template,});
   } catch (error) {

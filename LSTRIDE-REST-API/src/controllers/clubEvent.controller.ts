@@ -34,11 +34,7 @@ export const createClubEventController = async (req: Request, res: Response) => 
       return res.status(400).json({ message: "title, description and scheduledAt are required" });
     }
 
-    const data = await createClubEvent(userId, cid as string, {
-      title: title.trim(),
-      description,
-      scheduledAt
-    });
+    const data = await createClubEvent(userId, cid as string, { title: title.trim(), description, scheduledAt});
 
     return res.status(201).json({ data });
   } catch (error) {
@@ -55,11 +51,7 @@ export const updateClubEventController = async (req: Request, res: Response) => 
     const { ceid } = req.params;
     const { title, description, scheduledAt } = req.body;
 
-    await updateClubEvent(userId, ceid as string, {
-      title,
-      description,
-      scheduledAt
-    });
+    await updateClubEvent(userId, ceid as string, { title, description, scheduledAt});
 
     return res.status(200).json({ message: "Club event updated successfully" });
   } catch (error) {

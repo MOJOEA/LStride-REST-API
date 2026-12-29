@@ -15,15 +15,6 @@ const getMonthRange = (date: string) => {
   };
 };
 
-// ฟังก์ชัน: ตรวจสอบวันที่บันทึก
-const validateRecordedAt = (recordedAt: Date, date: string) => {
-  const { start, end } = getMonthRange(date);
-
-  if (isNaN(recordedAt.getTime()) || recordedAt < start || recordedAt >= end) {
-    throw new Error("INVALID_RECORDED_AT");
-  }
-};
-
 const getUserProgress = async (userId: string, progressId: string) => {
   const progress = await prisma.bodyProgress.findFirst({ where: { id: progressId, userId } });
   if (!progress) throw new Error("BODY_PROGRESS_NOT_FOUND");
@@ -37,22 +28,21 @@ export const getBodyProgress = async (userId: string, date: string) => {
   return prisma.bodyProgress.findMany({
     where: {
       userId,
-      recordedAt: { gte: start, lt: end}
+      createdAt: { gte: start, lt: end }
     },
-    orderBy: { recordedAt: "desc" },
+    orderBy: { createdAt: "desc" },
     select: bodyProgressSelect
   });
 };
 
 // ฟังก์ชัน: สร้างข้อมูล BodyProgress ตามเดือน
 export const createBodyProgress = async ( userId: string, date: string, data: BodyProgressData ) => {
-  const { start } = getMonthRange(date);
-  const recordedAt = data.recordedAt !== undefined ? new Date(data.recordedAt) : start;
-
-  validateRecordedAt(recordedAt, date);
+  // The current schema timestamps records with createdAt, so date is only
+  // validated as the requested month and is not written to the database.
+  getMonthRange(date);
 
   return prisma.bodyProgress.create({
-    data: { userId, ...data, recordedAt,},
+    data: { userId, ...data },
     select: bodyProgressSelect
   });
 };
@@ -61,19 +51,9 @@ export const createBodyProgress = async ( userId: string, date: string, data: Bo
 export const updateBodyProgress = async ( userId: string, bid: string, data: BodyProgressData) => {
   await getUserProgress(userId, bid);
 
-  const recordedAt = data.recordedAt?.trim() ? new Date(data.recordedAt) : undefined;
-  if (recordedAt !== undefined) {
-    if (isNaN(recordedAt.getTime())) throw new Error("INVALID_RECORDED_AT");
-    const date = `${recordedAt.getUTCFullYear()}-${String(recordedAt.getUTCMonth() + 1).padStart(2, "0")}`;
-    validateRecordedAt(recordedAt, date);
-  }
-
   return prisma.bodyProgress.update({
     where: { id: bid },
-    data: omitNoUpdateValues({
-      ...data,
-      recordedAt,
-    }),
+    data: omitNoUpdateValues(data),
     select: bodyProgressSelect
   });
 };

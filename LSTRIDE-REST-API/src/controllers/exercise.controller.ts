@@ -58,9 +58,6 @@ export const getExerciseByIdController = async (req: Request, res: Response) => 
   }
 };
 
-// ฟังก์ชัน: จัดการ Error ของ Exercise
-
-
 // ฟังก์ชัน: สร้าง Exercise
 export const createExerciseController = async (req: Request, res: Response) => {
   const files = (req.files as Express.Multer.File[]) || [];
@@ -103,16 +100,7 @@ export const updateExerciseController = async (req: Request, res: Response) => {
       return res.status(400).json({ message: "Exercise ID is required" });
     }
 
-    const data = omitNoUpdateValues({
-      name,
-      force,
-      level,
-      mechanic,
-      equipment,
-      category,
-      ...arrays,
-    });
-
+    const data = omitNoUpdateValues({ name, force, level, mechanic, equipment, category, ...arrays,});
     if (Object.keys(data).length === 0 && files.length === 0 && existingImages === undefined) {
       await cleanupUploadedExerciseImages(files);
       return res.status(400).json({ message: "No data provided for update" });
@@ -131,11 +119,7 @@ export const updateExerciseController = async (req: Request, res: Response) => {
     }
 
     const images = getUploadedImagePaths(files, "exercises");
-    const { removedImages } = await updateExercise(id as string, {
-      ...data,
-      images,
-      ...(existingImages !== undefined && { existingImages }),
-    });
+    const { removedImages } = await updateExercise(id as string, { ...data, images, ...(existingImages !== undefined && { existingImages }),});
 
     try {
       await deleteExerciseImages(removedImages);

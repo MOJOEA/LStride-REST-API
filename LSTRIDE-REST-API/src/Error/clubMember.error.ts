@@ -8,6 +8,7 @@ export const handleClubMemberError = (res: Response, error: unknown, action: str
     if (error.message === "CLUB_NOT_OPEN") return res.status(403).json({ message: "This club is not open for joining" });
     if (error.message === "ALREADY_MEMBER") return res.status(409).json({ message: "You are already a member of this club" });
     if (error.message === "NOT_MEMBER") return res.status(404).json({ message: "You are not a member of this club" });
+    if (error.message === "OWNER_CANNOT_LEAVE") return res.status(403).json({ message: "Club owner must delete the club instead of leaving it" });
     if (error.message === "OWNER_ONLY") return res.status(403).json({ message: "Only the club owner can kick members" });
     if (error.message === "OWNER_CANNOT_KICK_SELF") return res.status(403).json({ message: "Club owner cannot kick themselves" });
     if (error.message === "USER_NOT_FOUND") return res.status(404).json({ message: "User not found" });

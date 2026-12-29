@@ -7,7 +7,7 @@ export const bodyProgressSelect = {
   weight: true,
   height: true,
   photo: true,
-  recordedAt: true,
+  createdAt: true,
 } satisfies Prisma.BodyProgressSelect;
 
 // datatypeModel
@@ -15,5 +15,4 @@ export type BodyProgressData = {
   weight?: number;
   height?: number;
   photo?: string;
-  recordedAt?: string;
 };

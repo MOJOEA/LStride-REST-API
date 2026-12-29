@@ -2,6 +2,8 @@
 import { Request, Response } from "express";
 import { handleFollowError } from "../Error/follow.controller.error";
 import { getFollowers, getFollowing, followUser, unfollowUser } from "../services/follow.service";
+import { createNewFollowerNotification } from "../services/notification.service";
+import { sendNewFollowerNotification } from "../utils/firebase/notification";
 import { CreatePrivateChat, getPrivateChatId } from "../services/chatroom.service";
 import { handleJoinChatroom, handleLeaveChatroom } from "../utils/firebase/subscribeFromTopic";
 import { createSingleChatroom } from "../utils/firebase/managefirestore";
@@ -13,9 +15,14 @@ export const followUserController = async (req: Request, res: Response) => {
     const uid = req.user!.id;
     const followingId = req.params.uid as string;
 
-    const [, chatId] = await Promise.all([
+    const [followResult, chatId] = await Promise.all([
       followUser(uid, followingId),
       CreatePrivateChat(uid, followingId),
+    ]);
+
+    await Promise.all([
+      createNewFollowerNotification( followingId, uid, followResult.followerName,),
+      sendNewFollowerNotification(uid, followResult.followerName, followingId)
     ]);
 
     await Promise.all([

@@ -1,19 +1,29 @@
--- Preserve template IDs that were previously stored in the generic JSON payload.
-ALTER TABLE "notifications" ADD COLUMN "templateId" TEXT;
+ALTER TABLE "notifications" ADD COLUMN IF NOT EXISTS "templateId" TEXT;
 
-UPDATE "notifications"
-SET "templateId" = "data"->>'templateId'
-WHERE "templateId" IS NULL
-  AND "data" IS NOT NULL
-  AND "data" ? 'templateId'
-  AND EXISTS (
-    SELECT 1 FROM "workout_templates" wt
-    WHERE wt."id" = "notifications"."data"->>'templateId'
-  );
-
-ALTER TABLE "notifications" DROP COLUMN "data";
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = current_schema()
+      AND table_name = 'notifications'
+      AND column_name = 'data'
+  ) THEN
+    EXECUTE 'UPDATE "notifications" n
+      SET "templateId" = n."data"->>''templateId''
+      WHERE n."templateId" IS NULL
+        AND n."data" IS NOT NULL
+        AND n."data" ? ''templateId''
+        AND EXISTS (
+          SELECT 1 FROM "workout_templates" wt
+          WHERE wt."id" = n."data"->>''templateId''
+        )';
+    ALTER TABLE "notifications" DROP COLUMN "data";
+  END IF;
+END $$;
 
 ALTER TABLE "notifications" DROP CONSTRAINT IF EXISTS "notifications_clubId_fkey";
+ALTER TABLE "notifications" DROP CONSTRAINT IF EXISTS "notifications_userId_fkey";
+ALTER TABLE "notifications" DROP CONSTRAINT IF EXISTS "notifications_templateId_fkey";
 UPDATE "notifications" n SET "userId" = NULL
 WHERE "userId" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM "users" u WHERE u."id" = n."userId");
 UPDATE "notifications" n SET "clubId" = NULL
@@ -28,6 +38,6 @@ ALTER TABLE "notifications" ADD CONSTRAINT "notifications_templateId_fkey"
 
 DROP INDEX IF EXISTS "notifications_receiverId_idx";
 DROP INDEX IF EXISTS "notifications_createdAt_idx";
-CREATE INDEX "notifications_receiverId_createdAt_idx" ON "notifications"("receiverId", "createdAt");
-CREATE INDEX "notifications_userId_idx" ON "notifications"("userId");
-CREATE INDEX "notifications_templateId_idx" ON "notifications"("templateId");
+CREATE INDEX IF NOT EXISTS "notifications_receiverId_createdAt_idx" ON "notifications"("receiverId", "createdAt");
+CREATE INDEX IF NOT EXISTS "notifications_userId_idx" ON "notifications"("userId");
+CREATE INDEX IF NOT EXISTS "notifications_templateId_idx" ON "notifications"("templateId");
