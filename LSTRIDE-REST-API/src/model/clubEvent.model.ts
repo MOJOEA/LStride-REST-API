@@ -7,19 +7,22 @@ export const clubEventListSelect = {
   id: true,
   creatorId: true,
   clubId: true,
+  title: true,
   description: true,
   scheduledAt: true,
   createdAt: true,
-} satisfies Prisma.ClubActivitySelect;
+} satisfies Prisma.ClubEventsSelect;
 export const clubEventPermissionInclude = {
   club: { select: clubEventCreatorSelect },
-} satisfies Prisma.ClubActivityInclude;
+} satisfies Prisma.ClubEventsInclude;
 // datatypeModel
 export type CreateClubEventData = {
+  title: string;
   description: string;
   scheduledAt: string;
 };
 export type UpdateClubEventData = {
+  title?: string;
   description?: string;
   scheduledAt?: string;
 };

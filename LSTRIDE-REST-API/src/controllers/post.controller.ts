@@ -5,13 +5,33 @@ import { createPost, updatePost, getPosts, getPostById, deletePost } from "../se
 import { deletePostImages, cleanupUploadedImages } from "../services/post-image.service";
 import { getPagination } from "../utils/pagination";
 
+const getUploadedPostImages = (files: Express.Multer.File[]) =>
+  files.map((file) => `/uploads/posts/${file.filename}`);
+
+const deletePostImagesSafely = async (images: string[]) => {
+  try {
+    await deletePostImages(images);
+  } catch {
+    // Image cleanup should not fail the post request.
+  }
+};
+
+const normalizeWorkoutTemplateId = (value: unknown): string | null | undefined => {
+  if (value === undefined) return undefined;
+  if (value === null) return null;
+  if (typeof value !== "string") return undefined;
+
+  const id = value.trim();
+  return id && id.toLowerCase() !== "null" ? id : null;
+};
+
 // ฟังก์ชัน: สร้าง Post
 export const createPostController = async (req: Request, res: Response) => {
-  const files = (req.files as Express.Multer.File[]) || [];
+  const files = (req.files as Express.Multer.File[]) ?? [];
 
   try {
     const userId = req.user!.id;
-    const images = files.map((file) => `/uploads/posts/${file.filename}`);
+    const images = getUploadedPostImages(files);
     const { title, content, clubId, workoutTemplateId } = req.body;
     const normalizedTitle = typeof title === "string" ? title.trim() : undefined;
 
@@ -43,7 +63,7 @@ export const createPostController = async (req: Request, res: Response) => {
 
 // ฟังก์ชัน: แก้ไข Post
 export const updatePostController = async (req: Request, res: Response) => {
-  const files = (req.files as Express.Multer.File[]) || [];
+  const files = (req.files as Express.Multer.File[]) ?? [];
   let databaseUpdated = false;
 
   try {
@@ -52,7 +72,8 @@ export const updatePostController = async (req: Request, res: Response) => {
     const { title, content, clubId, workoutTemplateId } = req.body;
 
     const existingImages = parseExistingImages(req.body.existingImages);
-    const images = files.map((file) => `/uploads/posts/${file.filename}`);
+    const images = getUploadedPostImages(files);
+    const normalizedWorkoutTemplateId = normalizeWorkoutTemplateId(workoutTemplateId);
 
     const result = await updatePost(id as string, userId, {
       title: title || undefined,
@@ -60,15 +81,13 @@ export const updatePostController = async (req: Request, res: Response) => {
       ...(existingImages !== undefined && { existingImages }),
       images,
       clubId: clubId || undefined,
-      workoutTemplateId: workoutTemplateId || undefined,
+      ...(normalizedWorkoutTemplateId !== undefined && {
+        workoutTemplateId: normalizedWorkoutTemplateId,
+      }),
     });
 
     databaseUpdated = true;
-
-    try {
-      await deletePostImages(result.removedImages);
-    } catch {
-    }
+    await deletePostImagesSafely(result.removedImages);
 
     return res.status(200).json({ message: "Post updated successfully" });
   } catch (error) {
@@ -83,13 +102,12 @@ export const updatePostController = async (req: Request, res: Response) => {
 // ฟังก์ชัน: ดึงรายการ Post
 export const getPostsController = async (req: Request, res: Response) => {
   try {
-    const myid = req.user!.id
+    const myid = req.user!.id;
     const cid = req.query.cid as string | undefined;
     const uid = req.query.uid as string | undefined;
     const { limit, start } = getPagination(req.query);
 
     const posts = await getPosts(myid, limit, start, cid, uid);
-    
     return res.status(200).json({ data: posts });
   } catch (error) {
     return handlePostError(res, error, req.query.uid ? "getByUser" : "getPosts");
@@ -116,12 +134,8 @@ export const deletePostController = async (req: Request, res: Response) => {
     const user = req.user as { id: string; role: string };
     const uid = user.id;
     const isAdmin = user.role === "ADMIN";
-  const images = await deletePost( pid as string, uid, isAdmin);
-
-    try {
-      await deletePostImages(images);
-    } catch {
-    }
+    const images = await deletePost(pid as string, uid, isAdmin);
+    await deletePostImagesSafely(images);
 
     return res.status(200).json({ message: "Post deleted successfully" });
   } catch (error) {

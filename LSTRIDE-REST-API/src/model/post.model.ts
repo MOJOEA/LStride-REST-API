@@ -41,6 +41,6 @@ export type UpdatePostData = {
   existingImages?: string[];
   images: string[];
   clubId?: string;
-  workoutTemplateId?: string;
+  workoutTemplateId?: string | null;
 };
 

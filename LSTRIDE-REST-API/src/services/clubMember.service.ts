@@ -50,15 +50,11 @@ export const joinClub = async (clubId: string, userId: string) => {
   });
 };
 
-// ออกจากคลับหรือยุบคลับ
+// สมาชิกออกจากคลับได้ เจ้าของต้องลบคลับผ่าน deleteClub
 export const leaveClub = async (clubId: string, userId: string) => {
   return prisma.$transaction(async (tx) => {
     const club = await checkClub(tx, clubId);
-
-    if (club.creatorId === userId) {
-      await tx.club.delete({ where: { id: clubId } });
-      return { deleted: true, clubId };
-    }
+    if (club.creatorId === userId) throw new Error("OWNER_CANNOT_LEAVE");
 
     const member = await tx.clubMember.findUnique({
       where: { userId_clubId: { userId, clubId } },
@@ -70,7 +66,7 @@ export const leaveClub = async (clubId: string, userId: string) => {
       data: { clubId, userId, action: ClubMemberHistoryAction.LEAVE },
     });
 
-    return { deleted: false, clubId, userId };
+    return { clubId, userId };
   });
 };
 
@@ -109,41 +105,3 @@ export const getClubMemberHistory = async (clubId: string, userId: string, limit
   });
 };
 
-// เชิญสมาชิกเข้าคลับ
-export const inviteMember = async (clubId: string, inviterId: string, targetUserId: string) => {
-  return prisma.$transaction(async (tx) => {
-    const club = await checkClub(tx, clubId);
-
-    const inviter = await tx.clubMember.findUnique({
-      where: { userId_clubId: { userId: inviterId, clubId } },
-    });
-    if (!inviter && club.creatorId !== inviterId) throw new Error("NOT_MEMBER");
-    if (inviterId === targetUserId) throw new Error("CANNOT_INVITE_SELF");
-
-    if (!(await tx.user.findUnique({ where: { id: targetUserId } }))) {
-      throw new Error("USER_NOT_FOUND");
-    }
-
-    const existingMember = await tx.clubMember.findUnique({
-      where: { userId_clubId: { userId: targetUserId, clubId } },
-    });
-    if (existingMember) throw new Error("ALREADY_MEMBER");
-
-    await checkMemberLimit(tx, clubId);
-
-    const existingInvitation = await tx.notification.findFirst({
-      where: { receiverId: targetUserId, clubId, type: "CLUB_INVITATION", readAt: null },
-    });
-    if (existingInvitation) throw new Error("INVITATION_ALREADY_SENT");
-
-    return tx.notification.create({
-      data: {
-        receiverId: targetUserId,
-        clubId,
-        userId: inviterId,
-        type: "CLUB_INVITATION",
-        data: { clubId, inviterId },
-      },
-    });
-  });
-};

@@ -1,12 +1,15 @@
 
 import { Request, Response } from "express";
-import { joinClub, leaveClub, kickMember, getClubMemberHistory, getClubMembers, inviteMember } from "../services/clubMember.service";
+import { joinClub, leaveClub, kickMember, getClubMemberHistory, getClubMembers } from "../services/clubMember.service";
+import { createClubInvitationNotification, inviteMember } from "../services/notification.service";
 import { getClubChatId } from "../services/chatroom.service";
 import { deleteChatMember, createChatMember } from "../services/chatmember.service";
-import { deleteFirestoreChatroom, addFirestoreChatroomMember, removeFirestoreChatroomMember } from "../utils/firebase/managefirestore";
+import { addFirestoreChatroomMember, removeFirestoreChatroomMember } from "../utils/firebase/managefirestore";
 import { handleLeaveChatroom, handleJoinChatroom } from "../utils/firebase/subscribeFromTopic";
 import { handleClubMemberError } from "../Error/clubMember.error";
 import { getPagination } from "../utils/pagination";
+import { sendClubInvitationNotification } from "../utils/firebase/notification";
+import { prisma } from "../lib/prisma";
 
 // สมัครเข้าร่วมคลับ
 export const joinClubController = async (req: Request, res: Response) => {
@@ -40,27 +43,19 @@ export const leaveClubController = async (req: Request, res: Response) => {
     const userId = req.user!.id;
     const clubId = req.params.clubId as string;
 
+    await leaveClub(clubId, userId);
     const chatId = await getClubChatId(clubId);
-    const result = await leaveClub(clubId, userId);
 
     if (chatId) {
-      if (result.deleted) {
-        await Promise.all([
-          deleteFirestoreChatroom(chatId),
-          handleLeaveChatroom(userId, chatId)
-        ]);
-      } else {
-        // กรณีออกปกติ: ลบตัวเองออกจากห้องแชททั้ง 3 ระบบพร้อมกัน
-        await Promise.all([
-          deleteChatMember(chatId, userId),
-          removeFirestoreChatroomMember(chatId, userId),
-          handleLeaveChatroom(userId, chatId)
-        ]);
-      }
+      await Promise.all([
+        deleteChatMember(chatId, userId),
+        removeFirestoreChatroomMember(chatId, userId),
+        handleLeaveChatroom(userId, chatId)
+      ]);
     }
 
     return res.status(200).json({
-      message: result.deleted ? "Club deleted successfully" : "Left club successfully",
+      message: "Left club successfully",
     });
   } catch (error) {
     return handleClubMemberError(res, error, "leaveClubController");
@@ -82,7 +77,6 @@ export const kickMemberController = async (req: Request, res: Response) => {
       getClubChatId(clubId)
     ]);
 
-    // 2. ถอดสิทธิ์ห้องแชทของคนที่โดนเตะ (targetUserId) ออกจากทั้ง 3 ระบบพร้อมกัน
     if (chatId) {
       await Promise.all([
         deleteChatMember(chatId, targetUserId),
@@ -132,8 +126,19 @@ export const inviteMemberController = async (req: Request, res: Response) => {
     const { userId } = req.body;
 
     if (!userId) return res.status(400).json({ message: "userId is required" });
-    const notification = await inviteMember(clubId as string, inviterId, userId);
+    await inviteMember(clubId as string, inviterId, userId);
+    const [inviter, club] = await Promise.all([
+      prisma.user.findUnique({ where: { id: inviterId }, select: { name: true } }),
+      prisma.club.findUnique({ where: { id: clubId as string }, select: { name: true } }),
+    ]);
+    if (!inviter) throw new Error("USER_NOT_FOUND");
+    if (!club) throw new Error("CLUB_NOT_FOUND");
 
+    const [notification] = await Promise.all([
+      createClubInvitationNotification(userId, inviterId, inviter.name, clubId as string, club.name,),
+      sendClubInvitationNotification(userId, inviter.name, clubId as string, club.name),
+    ]);
+    
     return res.status(201).json({ data: notification });
   } catch (error) {
     return handleClubMemberError(res, error, "inviteMemberController");

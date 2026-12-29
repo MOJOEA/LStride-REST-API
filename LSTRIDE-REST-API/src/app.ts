@@ -25,7 +25,7 @@ import notificationRoutes from "./routes/notification.routes";
 
 import { clubRoutes } from  "./routes/club.routes";
 import clubMemberRoutes from "./routes/clubMember.routes";
-import clubActivityRoutes from "./routes/clubEvent.routes";
+import clubEventRoutes from "./routes/clubEvent.routes";
 
 import messageRoutes from "./routes/message.routes";
 import chatroomRoutes from "./routes/chatroom.routes";
@@ -141,7 +141,7 @@ app.use(
 app.use(
     "/api/clubevent",
     authMiddleware,
-    clubActivityRoutes
+    clubEventRoutes
 );
 
 //------------------------------------------------------------------------------

@@ -24,7 +24,6 @@ export const clubSelect = {
   joinPolicy: true,
   creator: { select: userSummarySelect },
   _count: { select: { members: true } },
-  activities: { orderBy: { scheduledAt: "asc" } },
 } satisfies Prisma.ClubSelect;
 
 // datatypeModel

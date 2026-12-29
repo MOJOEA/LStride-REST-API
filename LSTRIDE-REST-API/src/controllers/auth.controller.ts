@@ -12,8 +12,9 @@ export const registerController = async (req: Request, res: Response) => {
   try {
     const data = registerSchema.parse(req.body);
     const result = await register(data.name, data.gender, data.email, data.password);
+    const customToken = await createFirebaseCustomToken(result);
 
-    return res.status(201).json({ data: result });
+    return res.status(201).json({ data: { ...result, customtoken: customToken } });
   } catch (error) {
     return handleAuthError(res, error, "register");
   }
